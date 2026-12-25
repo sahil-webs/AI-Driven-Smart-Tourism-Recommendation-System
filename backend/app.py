@@ -1,6 +1,9 @@
+import os
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from sikkim_predictor import predict_crowd_2026
+
+from trip_planner import PlanError, plan_trip
 
 app = Flask(__name__)
 CORS(app)   # VERY IMPORTANT (prevents CORS error)
@@ -10,9 +13,28 @@ def home():
     return "Sikkim ML Server Running ✅"
 
 
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
+@app.route("/plan-trip", methods=["POST"])
+def plan_trip_route():
+    try:
+        return jsonify(plan_trip(request.get_json(silent=True)))
+    except PlanError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception:
+        app.logger.exception("Trip planning failed")
+        return jsonify({"error": "Could not build a plan. Please try again."}), 500
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
     try:
+        # Loaded on first use: the model file is large and the trip planner doesn't need it
+        from sikkim_predictor import predict_crowd_2026
+
         data = request.json
         destination = data.get("destination", "Gangtok")
         date = data.get("date", "2026-05-15")
@@ -75,4 +97,4 @@ def predict():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

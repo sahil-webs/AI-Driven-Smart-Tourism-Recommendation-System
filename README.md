@@ -1,3 +1,36 @@
+# Smart Tourism Planner for Sikkim and Himachal Pradesh
+
+## Run it locally
+
+Backend (Python 3.10+), in one terminal:
+
+```sh
+cd backend
+pip install -r requirements.txt
+python app.py
+```
+
+Frontend (Node.js), in another terminal:
+
+```sh
+npm install
+npm run dev
+```
+
+The frontend calls `http://localhost:5000` for trip plans. Set `VITE_API_URL` to use another address.
+
+## How the trip planner works
+
+`POST /plan-trip` builds a day-by-day Sikkim plan. No place, price or opening time is made up by an LLM:
+
+1. **Data:** `backend/data/sikkim.json` holds places, hours, fees, permits, roads and prices. Each value is marked `published` (with sources) or `estimate`.
+2. **Search:** `backend/trip_planner.py` finds feasible stops for each day, then uses beam search to choose overnight bases and stops that suit the travel style and budget.
+3. **Check:** `check_plan` re-verifies the finished plan (hours, closed days, permits, driving limits, totals). A plan that fails is never returned.
+
+Tests: `pip install -r requirements-dev.txt && python -m pytest` in `backend`, and `npm test` for the frontend.
+
+---
+
 # Welcome to your Lovable project
 
 ## Project info

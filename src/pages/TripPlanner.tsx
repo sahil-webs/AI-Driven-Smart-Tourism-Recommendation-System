@@ -1,74 +1,65 @@
 import Navbar from "@/components/Navbar";
+import TripPlanResults from "@/components/TripPlanResults";
+import heroImage from "@/assets/hero-main.jpg";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   MapPin,
   Calendar,
-  DollarSign,
+  CalendarDays,
   Compass,
   ArrowDown,
   Loader2,
-  CheckCircle2,
-  MapPinned,
-  Home,
-  TrendingUp,
-  Download,
-  Share2,
+  Users,
+  Wallet,
 } from "lucide-react";
-import tripPlannerAPI from "@/lib/tripPlannerAPI";
+import { planTrip, type TravelStyle, type TripPlan } from "@/lib/tripPlannerAPI";
+
+const localISODate = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+
+const fieldClass =
+  "w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 hover:border-emerald-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200";
 
 const TripPlanner = () => {
-  const [destination, setDestination] = useState("Sikkim");
+  const [startDate, setStartDate] = useState("");
   const [days, setDays] = useState("");
   const [budget, setBudget] = useState("");
-  const [members, setMembers] = useState(1);
-  const [travelType, setTravelType] = useState("family");
+  const [members, setMembers] = useState("2");
+  const [travelType, setTravelType] = useState<TravelStyle>("family");
+  const [indianCitizens, setIndianCitizens] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [plan, setPlan] = useState<any>(null);
+  const [plan, setPlan] = useState<TripPlan | null>(null);
+  const formRef = useRef<HTMLElement>(null);
 
   const generatePlan = async () => {
-    setLoading(true);
     setError("");
     setPlan(null);
-
+    if (!startDate || !days || !budget || !members) {
+      setError("Fill in the start date, days, budget and number of members.");
+      return;
+    }
+    setLoading(true);
     try {
-      const result = await tripPlannerAPI.planTrip({
-        destination,
-        days,
-        budget,
-        members,
-        travel_style: travelType as "budget" | "family" | "adventure" | "honeymoon",
-      });
-
-      if (!result.success) {
-        throw new Error(result.error || "Failed to generate itinerary");
-      }
-
-      setPlan(result.data);
-    } catch (err: any) {
-      setError(err.message);
+      setPlan(
+        await planTrip({
+          destination: "Sikkim",
+          days: Number(days),
+          budget: Number(budget),
+          members: Number(members),
+          travel_style: travelType,
+          start_date: startDate,
+          indian_citizens: indianCitizens,
+        }),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not build a plan. Please try again.");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleExportJSON = () => {
-    if (plan) {
-      tripPlannerAPI.exportItineraryAsJSON(plan);
-    }
-  };
-
-  const handleExportCSV = () => {
-    if (plan) {
-      tripPlannerAPI.exportItineraryAsCSV(plan);
-    }
-  };
-
-  const handleShareWhatsApp = () => {
-    if (plan) {
-      tripPlannerAPI.shareViWhatsApp(plan);
     }
   };
 
@@ -89,7 +80,7 @@ const TripPlanner = () => {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
+      transition: { duration: 0.6, ease: "easeOut" as const },
     },
   };
 
@@ -98,7 +89,7 @@ const TripPlanner = () => {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.8, ease: "easeOut" },
+      transition: { duration: 0.8, ease: "easeOut" as const },
     },
   };
 
@@ -116,7 +107,7 @@ const TripPlanner = () => {
           className="absolute inset-0"
         >
           <img
-            src="/hero-mountains.jpg"
+            src={heroImage}
             alt="Himalayan Mountains"
             className="absolute inset-0 w-full h-full object-cover will-change-transform"
           />
@@ -145,7 +136,7 @@ const TripPlanner = () => {
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <p className="tracking-widest text-xs font-semibold text-emerald-300">
-              AI-POWERED TRAVEL PLANNER
+              SIKKIM TRIP PLANNER
             </p>
           </motion.div>
 
@@ -160,8 +151,8 @@ const TripPlanner = () => {
 
           {/* Subtitle */}
           <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed drop-shadow-md">
-            Personalized itineraries crafted with AI intelligence, comfort, and
-            unforgettable exploration.
+            Day-by-day plans built around real road times, opening days, permits
+            and your budget.
           </p>
 
           {/* CTA Button Group */}
@@ -171,7 +162,9 @@ const TripPlanner = () => {
             transition={{ delay: 0.4 }}
             className="flex flex-col sm:flex-row gap-4 justify-center pt-4"
           >
-            <button className="group relative px-8 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+            <button
+              onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}
+              className="group relative px-8 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
               <span className="relative z-10 flex items-center gap-2">
                 Start Planning
                 <ArrowDown className="group-hover:translate-y-1 transition-transform" size={18} />
@@ -192,7 +185,7 @@ const TripPlanner = () => {
       </section>
 
       {/* ============ ENHANCED PLANNER CARD SECTION ============ */}
-      <section className="relative -mt-20 z-20 px-4 sm:px-6 pb-20">
+      <section ref={formRef} className="relative -mt-20 z-20 px-4 sm:px-6 pb-20">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -214,7 +207,7 @@ const TripPlanner = () => {
                   Smart Trip Planner
                 </h2>
                 <p className="text-slate-600">
-                  Fill in your preferences and let AI craft your perfect journey
+                  Fill in your preferences and we will plan each day
                 </p>
               </div>
 
@@ -226,86 +219,92 @@ const TripPlanner = () => {
                 viewport={{ once: true }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 mb-10"
               >
-                {/* Destination Input */}
                 <motion.div variants={itemVariants}>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                  <label htmlFor="destination" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
                     <MapPin size={18} className="text-emerald-600" />
                     Destination
                   </label>
-                  <div className="relative group">
-                    <input
-                      type="text"
-                      value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
-                      placeholder="e.g., Sikkim, Goa, Kerala"
-                      className="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 group-hover:border-emerald-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-                    />
-                  </div>
+                  <select id="destination" className={fieldClass}>
+                    <option>Sikkim</option>
+                  </select>
                 </motion.div>
 
-                {/* Days Input */}
                 <motion.div variants={itemVariants}>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                  <label htmlFor="start-date" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <CalendarDays size={18} className="text-sky-600" />
+                    Start Date
+                  </label>
+                  <input
+                    id="start-date"
+                    type="date"
+                    min={localISODate(new Date())}
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className={fieldClass}
+                  />
+                </motion.div>
+
+                <motion.div variants={itemVariants}>
+                  <label htmlFor="days" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
                     <Calendar size={18} className="text-teal-600" />
-                    Number of Days
+                    Number of Days (up to 10)
                   </label>
-                  <div className="relative group">
-                    <input
-                      type="number"
-                      min={1}
-                      value={days}
-                      onChange={(e) => setDays(+e.target.value)}
-                      className="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 group-hover:border-teal-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
-                      placeholder="Enter number of days"
-                    />
-                  </div>
+                  <input
+                    id="days"
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={days}
+                    onChange={(e) => setDays(e.target.value)}
+                    placeholder="e.g. 5"
+                    className={fieldClass}
+                  />
                 </motion.div>
 
-                {/* Budget Input */}
                 <motion.div variants={itemVariants}>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                    <DollarSign size={18} className="text-amber-600" />
-                    Budget (₹)
+                  <label htmlFor="budget" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Wallet size={18} className="text-amber-600" />
+                    Total Budget for the Group (₹)
                   </label>
-                  <div className="relative group">
-                    <input
-                      type="number"
-                      value={budget}
-                      onChange={(e) => setBudget(+e.target.value)}
-                      className="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 group-hover:border-amber-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
-                      placeholder="Enter your budget (₹)"
-                    />
-                  </div>
+                  <input
+                    id="budget"
+                    type="number"
+                    min={1}
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    placeholder="e.g. 40000"
+                    className={fieldClass}
+                  />
                 </motion.div>
 
-                {/* Number of Members Input */}
                 <motion.div variants={itemVariants}>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                    <MapPinned size={18} className="text-purple-600" />
+                  <label htmlFor="members" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Users size={18} className="text-purple-600" />
                     Number of Members
                   </label>
-                  <div className="relative group">
-                    <input
-                      type="number"
-                      min={1}
-                      value={members}
-                      onChange={(e) => setMembers(+e.target.value)}
-                      className="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 group-hover:border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
-                      placeholder="1"
-                    />
-                  </div>
+                  <input
+                    id="members"
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={members}
+                    onChange={(e) => setMembers(e.target.value)}
+                    placeholder="2"
+                    className={fieldClass}
+                  />
                 </motion.div>
 
                 {/* Travel Style Input */}
                 <motion.div variants={itemVariants}>
-                  <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                  <label htmlFor="travel-style" className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
                     <Compass size={18} className="text-rose-600" />
                     Travel Style
                   </label>
                   <div className="relative group">
                     <select
+                      id="travel-style"
                       value={travelType}
-                      onChange={(e) => setTravelType(e.target.value)}
+                      onChange={(e) => setTravelType(e.target.value as TravelStyle)}
                       className="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-white/50 text-slate-900 font-medium outline-none transition-all duration-300 group-hover:border-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 appearance-none cursor-pointer"
                     >
                       <option value="budget">Budget</option>
@@ -317,6 +316,16 @@ const TripPlanner = () => {
                   </div>
                 </motion.div>
               </motion.div>
+
+              <label className="mb-8 flex items-center justify-center gap-3 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={indianCitizens}
+                  onChange={(e) => setIndianCitizens(e.target.checked)}
+                  className="h-5 w-5 accent-emerald-600"
+                />
+                Everyone in the group is an Indian citizen (this affects permits)
+              </label>
 
               {/* Error Message */}
               {error && (
@@ -350,11 +359,11 @@ const TripPlanner = () => {
                     {loading ? (
                       <>
                         <Loader2 size={20} className="animate-spin" />
-                        Generating Your Perfect Plan...
+                        Planning your trip...
                       </>
                     ) : (
                       <>
-                        Generate AI Trip Plan
+                        Generate Trip Plan
                         <ArrowDown size={18} className="group-hover:translate-y-1 transition-transform" />
                       </>
                     )}
@@ -368,183 +377,7 @@ const TripPlanner = () => {
 
       {/* ============ ITINERARY RESULTS SECTION ============ */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-20">
-        {plan?.plan && (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="space-y-8"
-          >
-            {/* Results Header */}
-            <div className="text-center mb-12">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 mb-4"
-              >
-                <CheckCircle2 size={18} className="text-emerald-600" />
-                <p className="text-emerald-700 font-semibold">Plan Generated Successfully</p>
-              </motion.div>
-              <h2 className="text-4xl md:text-5xl font-serif font-bold text-slate-900 mb-6">
-                Your Personalized Itinerary
-              </h2>
-
-              {/* Trip Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                <div className="rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 p-4 border border-emerald-200">
-                  <p className="text-slate-600 text-sm font-semibold">Total Places</p>
-                  <p className="text-2xl font-bold text-emerald-600">{plan.total_places}</p>
-                </div>
-                <div className="rounded-lg bg-gradient-to-br from-teal-50 to-cyan-50 p-4 border border-teal-200">
-                  <p className="text-slate-600 text-sm font-semibold">Total Distance</p>
-                  <p className="text-2xl font-bold text-teal-600">{plan.total_distance_km.toFixed(1)} km</p>
-                </div>
-                <div className="rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 p-4 border border-amber-200">
-                  <p className="text-slate-600 text-sm font-semibold">Geocoded</p>
-                  <p className="text-2xl font-bold text-amber-600">{plan.successfully_geocoded}/{plan.total_places}</p>
-                </div>
-                <div className="rounded-lg bg-gradient-to-br from-rose-50 to-pink-50 p-4 border border-rose-200">
-                  <p className="text-slate-600 text-sm font-semibold">Method</p>
-                  <p className="text-sm font-bold text-rose-600">Smart Clustering</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Itinerary Cards */}
-            {Object.entries(plan.plan).map(([day, activities]: any, index: number) => (
-              <motion.div
-                key={day}
-                variants={itemVariants}
-                className="group rounded-2xl bg-gradient-to-br from-white to-slate-50/50 backdrop-blur border border-slate-200/50 p-8 md:p-10 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden relative"
-              >
-                {/* Accent Background */}
-                <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-emerald-100 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                <div className="relative z-10 space-y-6">
-                  {/* Day Header */}
-                  <div className="flex items-center gap-3 pb-6 border-b border-slate-200">
-                    <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-bold">
-                      {String(index + 1).padStart(2, "0")}
-                    </div>
-                    <h3 className="text-2xl font-semibold text-slate-900">{day}</h3>
-                    <span className="ml-auto text-sm font-semibold text-slate-600 bg-slate-100 rounded-full px-3 py-1">
-                      {activities.length} places
-                    </span>
-                  </div>
-
-                  {/* Activities List */}
-                  <div className="space-y-5">
-                    {activities.map((activity: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="rounded-xl bg-slate-50/50 border border-slate-200 p-5 hover:bg-slate-100/50 transition-colors"
-                      >
-                        {/* Activity Header */}
-                        <div className="flex items-start justify-between mb-3">
-                          <h4 className="text-lg font-semibold text-slate-900">{activity.destination}</h4>
-                          <span className="text-sm font-medium text-teal-600 bg-teal-50 rounded-full px-3 py-1">
-                            {activity.timing}
-                          </span>
-                        </div>
-
-                        {/* Activity Description */}
-                        <p className="text-slate-700 mb-4 leading-relaxed">{activity.description}</p>
-
-                        {/* Activity Meta */}
-                        <div className="flex flex-wrap gap-4 text-sm">
-                          <div className="flex items-center gap-2">
-                            <Home size={16} className="text-amber-600" />
-                            <span className="text-slate-700">{activity.stay}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <TrendingUp size={16} className="text-rose-600" />
-                            <span className="font-semibold text-slate-900">{activity.estimated_cost}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-
-            {/* Travel Tips Section */}
-            {plan.travel_tips && (
-              <motion.div
-                variants={itemVariants}
-                className="rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 p-8 md:p-10"
-              >
-                <h3 className="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">💡</span>
-                  Travel Tips & Guidance
-                </h3>
-                <p className="text-slate-700 leading-relaxed">{plan.travel_tips}</p>
-              </motion.div>
-            )}
-
-            {/* Failed Places Warning (if any) */}
-            {plan.failed_places && plan.failed_places.length > 0 && (
-              <motion.div
-                variants={itemVariants}
-                className="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-8"
-              >
-                <h3 className="text-lg font-bold text-amber-900 mb-3 flex items-center gap-2">
-                  ⚠️ Places Not Geocoded
-                </h3>
-                <p className="text-amber-800 mb-3">
-                  Couldn't find exact coordinates for these places:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {plan.failed_places.map((place: string, idx: number) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-sm font-medium"
-                    >
-                      {place}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-
-            {/* Action Buttons */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-wrap gap-4 justify-center pt-8"
-            >
-              <button
-                onClick={handleExportJSON}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <Download size={18} />
-                Download as JSON
-              </button>
-              <button
-                onClick={handleExportCSV}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <Download size={18} />
-                Download as CSV
-              </button>
-              <button
-                onClick={handleShareWhatsApp}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <Share2 size={18} />
-                Share on WhatsApp
-              </button>
-              <button
-                onClick={() => setPlan(null)}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-slate-500 to-slate-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <Compass size={18} />
-                Plan Another Trip
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
+        {plan && <TripPlanResults plan={plan} onReset={() => setPlan(null)} />}
 
         {/* Empty State */}
         {!plan && !loading && (
@@ -556,10 +389,10 @@ const TripPlanner = () => {
           >
             <Compass className="mx-auto mb-4 text-slate-400" size={48} />
             <p className="text-lg text-slate-600 font-medium">
-              Your AI-generated itinerary will appear here
+              Your itinerary will appear here
             </p>
             <p className="text-slate-500 mt-2">
-              Fill out the form above and click "Generate AI Trip Plan" to begin
+              Fill out the form above and click "Generate Trip Plan" to begin
             </p>
           </motion.div>
         )}
