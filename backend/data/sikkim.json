@@ -1,0 +1,128 @@
+{
+  "region": "Sikkim",
+  "last_reviewed": "2026-12-25",
+  "policy": "Where sources disagree we keep the safer value: later opening, earlier closing, higher fee, longer drive. Every value is either 'published' (see its sources) or 'estimate' (our own figure, still to be confirmed). Coordinates were checked against OpenStreetMap and road distances against OSRM on 2026-12-25; Kanchenjunga Falls had no match, so its position is approximate. A road's 'basis' describes its driving time. OSRM's own times are not used: they run 2-3 times too fast for these mountain roads (Gangtok to Lachung: 2 h, against a published 5-6 h).",
+  "sources": {
+    "chd_permits": {"title": "Chalbanjare: permit guide for Sikkim", "url": "https://chalbanjare.com/blog/sikkim/complete-permit-guide-for-sikkim"},
+    "trawell_nathula": {"title": "Trawell: Nathula Pass", "url": "https://www.trawell.in/sikkim/gangtok/nathula-pass"},
+    "sotc_nathula": {"title": "SOTC: Nathula Pass guide", "url": "https://sotc.in/blog/indian-holidays/everything-need-know-nathula-pass-sikkim"},
+    "ih_lachung": {"title": "Indian Holiday: how to reach Lachung", "url": "https://www.indianholiday.com/sikkim/lachung/how-to-reach.html"},
+    "chd_north": {"title": "Chalbanjare: North Sikkim guide", "url": "https://chalbanjare.com/blog/sikkim/north-sikkim-travel-guide-lachen-lachung-gurudongmar-yumthang-valley"},
+    "north_winter": {"title": "Suvidhaapki: North Sikkim in winter 2026-27", "url": "https://www.suvidhaapki.com/blog/north-sikkim-in-winter-lachen-lachung-gurudongmar"},
+    "north_december": {"title": "Cleareasttrip: Sikkim in December", "url": "https://cleareasttrip.com/journal/sikkim-in-december-what-is-open/"},
+    "mmt_pelling_cab": {"title": "MakeMyTrip: Gangtok to Pelling cab", "url": "https://www.makemytrip.com/car-rental/ertiga-cabs-from-gangtok-to-pelling.html"},
+    "ih_ravangla": {"title": "Indian Holiday: how to reach Ravangla", "url": "https://www.indianholiday.com/sikkim/ravangla/how-to-reach-ravangla.html"},
+    "ih_namchi": {"title": "Indian Holiday: how to reach Namchi", "url": "https://www.indianholiday.com/sikkim/namchi/how-to-reach-namchi.html"},
+    "trawell_rumtek": {"title": "Trawell: Rumtek Monastery", "url": "https://trawell.in/sikkim/gangtok/rumtek-monastery"},
+    "trawell_buddha": {"title": "Trawell: Buddha Park, Ravangla", "url": "https://trawell.in/sikkim/ravangla/buddha-park"},
+    "trawell_chardham": {"title": "Trawell: Siddheshwar Dham, Namchi", "url": "https://trawell.in/sikkim/namchi/siddeshwar-dham-char-dham"},
+    "namchi_directory": {"title": "Darjeeling Tourism: Namchi attractions", "url": "https://darjeeling-tourism.com/darj_00018c.htm"},
+    "gyalshing": {"title": "Gyalshing district administration: attractions", "url": "https://gyalshing.nic.in/primary-attraction/"},
+    "dheeraj_pelling": {"title": "Discover with Dheeraj: Pelling guide", "url": "https://discoverwithdheeraj.com/pelling-travel-guide-offbeat-place-sikkim/"},
+    "pyt_skywalk": {"title": "Pickyourtrail: Pelling Skywalk", "url": "https://pickyourtrail.com/blog/pelling-skywalk"},
+    "trawell_pelling": {"title": "Trawell: places to visit in Pelling", "url": "https://www.trawell.in/sikkim/pelling/places-to-visit-things-to-do"},
+    "two_yuksom": {"title": "Two Together: Yuksom guide", "url": "https://two-together.com/yuksom-sikkim-travel-guide/"},
+    "gangtok_tours": {"title": "Darjeeling Tourism: Gangtok sightseeing", "url": "https://darjeeling-tourism.com/darj_000114.htm"},
+    "sygic_gangtok": {"title": "Sygic Travel: Gangtok", "url": "https://guides.travel.sygic.com/production/en/Gangtok"},
+    "taxi_order": {"title": "Outlook Traveller: Sikkim fixes Gangtok-Nathula fares (2024)", "url": "https://www.outlooktraveller.com/News/sikkim-govt-sets-fixed-taxi-fares-between-nathula-gangtok"},
+    "vehicle_fee_2027": {"title": "Outlook Traveller: vehicle entry fees from 1 January 2027", "url": "https://www.outlooktraveller.com/News/sikkim-to-increase-tourist-vehicle-entry-fees-from-january-1-2027-check-new-charges"},
+    "tourist_fee": {"title": "Business Standard: Sikkim's Rs 50 tourism fee", "url": "https://www.business-standard.com/politics/sikkim-s-rs-50-tourism-toll-sparks-debate-over-cost-sustainability-125032300793_1.html"},
+    "dheeraj_budget": {"title": "Discover with Dheeraj: Sikkim budget planner 2026", "url": "https://discoverwithdheeraj.com/sikkim-budget-route-planner-2026/"},
+    "bajaj_cost": {"title": "Bajaj Markets: Sikkim trip cost", "url": "https://www.bajajfinservmarkets.in/personal-loan/travel-loan/sikkim-trip-cost"}
+  },
+  "bases": {
+    "gangtok": {"name": "Gangtok", "lat": 27.331, "lng": 88.614},
+    "lachung": {"name": "Lachung", "lat": 27.689, "lng": 88.743, "permit": "north"},
+    "ravangla": {"name": "Ravangla", "lat": 27.307, "lng": 88.364},
+    "namchi": {"name": "Namchi", "lat": 27.167, "lng": 88.364},
+    "pelling": {"name": "Pelling", "lat": 27.301, "lng": 88.234}
+  },
+  "places": {
+    "mg_marg": {"name": "MG Marg", "lat": 27.326, "lng": 88.612, "area": "gangtok", "description": "Gangtok's pedestrian-only main street, with cafes, momos and handicraft shops.", "open": "10:00", "close": "20:00", "hours_basis": "estimate", "visit_min": 90, "fee": 0, "fee_basis": "estimate", "value": 5, "tags": ["culture", "easy", "romantic", "free"], "sources": []},
+    "enchey": {"name": "Enchey Monastery", "lat": 27.336, "lng": 88.619, "area": "gangtok", "description": "A small, active monastery on the ridge above Gangtok.", "open": "08:00", "close": "16:00", "hours_basis": "estimate", "visit_min": 45, "fee": 0, "fee_basis": "estimate", "value": 5, "tags": ["culture", "easy", "free"], "sources": ["gangtok_tours"]},
+    "tashi": {"name": "Tashi View Point", "lat": 27.3706, "lng": 88.6159, "area": "gangtok", "description": "Kanchenjunga viewpoint north of Gangtok. Best early on a clear morning.", "open": "05:00", "close": "19:00", "hours_basis": "estimate", "visit_min": 45, "fee": 0, "fee_basis": "estimate", "value": 6, "tags": ["view", "easy", "romantic", "free"], "sources": ["sygic_gangtok"]},
+    "ganesh_tok": {"name": "Ganesh Tok", "lat": 27.3416, "lng": 88.6213, "area": "gangtok", "description": "Hilltop temple with a wide view over Gangtok.", "open": "07:00", "close": "17:00", "hours_basis": "estimate", "visit_min": 40, "fee": 0, "fee_basis": "estimate", "value": 4, "tags": ["view", "culture", "easy", "free"], "sources": ["gangtok_tours"]},
+    "hanuman_tok": {"name": "Hanuman Tok", "lat": 27.3479, "lng": 88.6287, "area": "gangtok", "description": "Quiet hilltop temple looked after by the Indian Army.", "open": "07:00", "close": "17:00", "hours_basis": "published", "visit_min": 45, "fee": 0, "fee_basis": "estimate", "value": 4, "tags": ["view", "culture", "easy", "free"], "sources": ["gangtok_tours"]},
+    "ban_jhakri": {"name": "Ban Jhakri Falls", "lat": 27.349, "lng": 88.600, "area": "gangtok", "description": "Waterfall and landscaped park close to town.", "open": "08:00", "close": "18:00", "hours_basis": "published", "visit_min": 75, "fee": 100, "fee_basis": "estimate", "value": 5, "tags": ["nature", "easy", "kids"], "sources": ["gangtok_tours"]},
+    "rumtek": {"name": "Rumtek Monastery", "lat": 27.289, "lng": 88.562, "area": "gangtok", "description": "One of Sikkim's largest monasteries. Carry photo ID; the last stretch is a steep walk.", "open": "09:00", "close": "18:00", "hours_basis": "published", "visit_min": 90, "fee": 50, "fee_basis": "published", "value": 7, "tags": ["culture", "easy"], "sources": ["trawell_rumtek"]},
+    "tsomgo": {"name": "Tsomgo Lake", "lat": 27.374, "lng": 88.762, "area": "east", "description": "Glacial lake at about 3,750 m, often frozen in winter.", "open": "08:00", "close": "15:00", "hours_basis": "estimate", "visit_min": 75, "fee": 0, "fee_basis": "estimate", "value": 9, "tags": ["nature", "high_altitude", "romantic", "adventure"], "permit": "east", "sources": ["taxi_order", "chd_permits"]},
+    "nathula": {"name": "Nathula Pass", "lat": 27.387, "lng": 88.831, "area": "east", "description": "Indo-China border pass at about 4,310 m.", "open": "09:00", "close": "14:00", "hours_basis": "estimate", "visit_min": 60, "fee": 200, "fee_basis": "published", "value": 9, "tags": ["high_altitude", "adventure"], "permit": "nathula", "indians_only": true, "closed_weekdays": ["Monday", "Tuesday"], "closed_months": [12, 1, 2, 3], "closed_months_reason": "usually shut by snow from December to March", "sources": ["trawell_nathula", "sotc_nathula", "chd_permits"]},
+    "yumthang": {"name": "Yumthang Valley", "lat": 27.8042, "lng": 88.7033, "area": "north", "description": "Wide alpine valley at about 3,560 m, known for spring rhododendrons.", "open": "07:00", "close": "15:00", "hours_basis": "estimate", "visit_min": 120, "fee": 0, "fee_basis": "estimate", "value": 12, "tags": ["nature", "high_altitude", "adventure", "romantic"], "permit": "north", "sources": ["ih_lachung", "north_winter"]},
+    "zero_point": {"name": "Zero Point (Yumesamdong)", "lat": 27.9127, "lng": 88.7124, "area": "north", "description": "End of the civilian road beyond Yumthang, above 4,500 m, with snow for much of the year.", "open": "08:00", "close": "13:00", "hours_basis": "estimate", "visit_min": 45, "fee": 0, "fee_basis": "estimate", "value": 7, "tags": ["high_altitude", "adventure"], "permit": "north", "sources": ["north_winter"]},
+    "buddha_park": {"name": "Buddha Park (Tathagata Tsal)", "lat": 27.312, "lng": 88.363, "area": "ravangla", "description": "Landscaped park around a 130-foot Buddha statue.", "open": "09:00", "close": "17:00", "hours_basis": "published", "visit_min": 90, "fee": 50, "fee_basis": "published", "value": 8, "tags": ["culture", "view", "easy", "romantic"], "sources": ["trawell_buddha"]},
+    "char_dham": {"name": "Siddheshwar Dham (Char Dham)", "lat": 27.1526, "lng": 88.3413, "area": "namchi", "description": "Hilltop pilgrimage complex with replicas of the four dhams.", "open": "09:00", "close": "19:00", "hours_basis": "published", "visit_min": 120, "fee": 50, "fee_basis": "published", "value": 8, "tags": ["culture", "view", "easy"], "sources": ["trawell_chardham", "namchi_directory"]},
+    "samdruptse": {"name": "Samdruptse", "lat": 27.1818, "lng": 88.3833, "area": "namchi", "description": "Hill with a very large statue of Guru Padmasambhava.", "open": "09:00", "close": "17:00", "hours_basis": "published", "visit_min": 60, "fee": 50, "fee_basis": "published", "fee_foreigner": 200, "value": 6, "tags": ["culture", "view", "easy"], "sources": ["namchi_directory"]},
+    "skywalk": {"name": "Pelling Skywalk and Chenrezig statue", "lat": 27.2964, "lng": 88.2181, "area": "pelling", "description": "Glass skywalk facing a giant Chenrezig statue.", "open": "09:00", "close": "16:30", "hours_basis": "published", "visit_min": 75, "fee": 100, "fee_basis": "published", "value": 9, "tags": ["view", "culture", "easy", "romantic", "kids"], "closed_months": [7, 8], "closed_months_reason": "one guide reports a monsoon closure in July and August", "sources": ["pyt_skywalk", "dheeraj_pelling"]},
+    "pemayangtse": {"name": "Pemayangtse Monastery", "lat": 27.305, "lng": 88.252, "area": "pelling", "description": "Historic monastery known for its carved wooden model of paradise.", "open": "10:00", "close": "17:00", "hours_basis": "published", "visit_min": 60, "fee": 20, "fee_basis": "published", "value": 7, "tags": ["culture", "easy"], "sources": ["dheeraj_pelling"]},
+    "rabdentse": {"name": "Rabdentse Ruins", "lat": 27.300, "lng": 88.255, "area": "pelling", "description": "Ruins of Sikkim's former capital, reached by a short forest walk.", "open": "08:00", "close": "17:00", "hours_basis": "published", "visit_min": 75, "fee": 0, "fee_basis": "published", "value": 6, "tags": ["culture", "view", "free", "adventure"], "sources": ["dheeraj_pelling"]},
+    "khecheopalri": {"name": "Khecheopalri Lake", "lat": 27.350, "lng": 88.188, "area": "pelling", "description": "Forest lake held sacred by Buddhists and Hindus.", "open": "10:00", "close": "17:00", "hours_basis": "published", "visit_min": 60, "fee": 0, "fee_basis": "published", "value": 6, "tags": ["nature", "culture", "free", "easy"], "sources": ["gyalshing", "trawell_pelling"]},
+    "kanchenjunga_falls": {"name": "Kanchenjunga Falls", "lat": 27.386, "lng": 88.200, "area": "pelling", "description": "Tall waterfall on the Pelling to Yuksom road.", "open": "08:00", "close": "17:00", "hours_basis": "estimate", "visit_min": 45, "fee": 20, "fee_basis": "published", "value": 6, "tags": ["nature", "easy", "kids"], "sources": ["trawell_pelling"]},
+    "yuksom": {"name": "Yuksom and Norbugang", "lat": 27.3692, "lng": 88.2184, "area": "pelling", "description": "Sikkim's first capital, with the coronation throne at Norbugang.", "open": "08:00", "close": "17:00", "hours_basis": "estimate", "visit_min": 90, "fee": 0, "fee_basis": "estimate", "value": 7, "tags": ["culture", "adventure", "nature", "free"], "sources": ["two_yuksom"]}
+  },
+  "roads": [
+    {"a": "gangtok", "b": "lachung", "km": 120, "min": 360, "basis": "published", "sources": ["ih_lachung", "chd_north"]},
+    {"a": "gangtok", "b": "pelling", "km": 124, "min": 300, "basis": "published", "sources": ["mmt_pelling_cab"]},
+    {"a": "gangtok", "b": "ravangla", "km": 67, "min": 180, "basis": "published", "sources": ["ih_ravangla"]},
+    {"a": "gangtok", "b": "namchi", "km": 75, "min": 180, "basis": "published", "sources": ["ih_namchi"]},
+    {"a": "namchi", "b": "ravangla", "km": 26, "min": 60, "basis": "published", "sources": ["ih_ravangla"]},
+    {"a": "ravangla", "b": "pelling", "km": 49, "min": 130, "basis": "published", "sources": ["ih_ravangla"]},
+    {"a": "lachung", "b": "yumthang", "km": 30, "min": 80, "basis": "published", "sources": ["ih_lachung"]},
+    {"a": "yumthang", "b": "zero_point", "km": 22, "min": 70, "basis": "estimate"},
+    {"a": "gangtok", "b": "tsomgo", "km": 41, "min": 120, "basis": "estimate"},
+    {"a": "tsomgo", "b": "nathula", "km": 17, "min": 60, "basis": "estimate"},
+    {"a": "gangtok", "b": "mg_marg", "km": 1, "min": 10, "basis": "estimate"},
+    {"a": "gangtok", "b": "enchey", "km": 3, "min": 15, "basis": "estimate"},
+    {"a": "gangtok", "b": "ban_jhakri", "km": 7, "min": 25, "basis": "estimate"},
+    {"a": "gangtok", "b": "tashi", "km": 7, "min": 30, "basis": "estimate"},
+    {"a": "gangtok", "b": "ganesh_tok", "km": 5, "min": 25, "basis": "estimate"},
+    {"a": "gangtok", "b": "hanuman_tok", "km": 8, "min": 35, "basis": "estimate"},
+    {"a": "enchey", "b": "ganesh_tok", "km": 2, "min": 15, "basis": "estimate"},
+    {"a": "ganesh_tok", "b": "tashi", "km": 5, "min": 15, "basis": "estimate"},
+    {"a": "ganesh_tok", "b": "hanuman_tok", "km": 4, "min": 20, "basis": "estimate"},
+    {"a": "gangtok", "b": "rumtek", "km": 22, "min": 60, "basis": "estimate"},
+    {"a": "ravangla", "b": "buddha_park", "km": 1, "min": 10, "basis": "estimate"},
+    {"a": "namchi", "b": "char_dham", "km": 7, "min": 25, "basis": "estimate"},
+    {"a": "namchi", "b": "samdruptse", "km": 8, "min": 25, "basis": "estimate"},
+    {"a": "pelling", "b": "skywalk", "km": 3, "min": 15, "basis": "estimate"},
+    {"a": "pelling", "b": "pemayangtse", "km": 2, "min": 10, "basis": "estimate"},
+    {"a": "pemayangtse", "b": "rabdentse", "km": 2, "min": 10, "basis": "estimate"},
+    {"a": "pelling", "b": "khecheopalri", "km": 32, "min": 90, "basis": "published", "sources": ["trawell_pelling"]},
+    {"a": "pelling", "b": "kanchenjunga_falls", "km": 30, "min": 60, "basis": "published", "sources": ["trawell_pelling"]},
+    {"a": "kanchenjunga_falls", "b": "yuksom", "km": 10, "min": 60, "basis": "published", "sources": ["two_yuksom"]},
+    {"a": "khecheopalri", "b": "kanchenjunga_falls", "km": 18, "min": 50, "basis": "estimate"}
+  ],
+  "permits": {
+    "east": "Tsomgo Lake needs a protected-area permit, arranged through a registered Gangtok operator the day before. Carry photo ID (not a PAN card) and passport-size photos.",
+    "nathula": "Nathula needs its own permit (about Rs 200 per person), for Indian citizens only. Entry can still be cancelled on the day because of weather.",
+    "north": "North Sikkim needs a permit and a registered tour operator. Foreign nationals also need a Protected Area Permit."
+  },
+  "not_offered": [
+    {"name": "Gurudongmar Lake and Lachen", "reason": "Sources disagree on whether the road is reliably open, so the planner does not schedule it.", "sources": ["north_december", "north_winter"]}
+  ],
+  "costs": {
+    "tourist_fee_per_person": {"amount": 50, "basis": "published", "sources": ["tourist_fee"]},
+    "room_per_night": {
+      "economy": {"low": 800, "high": 1800, "basis": "published", "sources": ["dheeraj_budget", "bajaj_cost"]},
+      "standard": {"low": 1800, "high": 3500, "basis": "estimate"},
+      "comfort": {"low": 3500, "high": 6000, "basis": "estimate"}
+    },
+    "food_per_person_day": {
+      "economy": {"low": 400, "high": 700, "basis": "estimate"},
+      "standard": {"low": 700, "high": 1200, "basis": "estimate"},
+      "comfort": {"low": 1200, "high": 2000, "basis": "estimate"}
+    },
+    "private_vehicle_day": {
+      "local": {"low": 2500, "high": 5000, "basis": "published", "sources": ["bajaj_cost"]},
+      "transfer": {"low": 3500, "high": 6000, "basis": "estimate"},
+      "east": {"low": 6500, "high": 7000, "basis": "published", "sources": ["taxi_order"]},
+      "north": {"low": 8300, "high": 13300, "basis": "published", "sources": ["dheeraj_budget"]}
+    },
+    "shared_seat_day": {
+      "local": {"low": 500, "high": 900, "basis": "estimate"},
+      "transfer": {"low": 600, "high": 1000, "basis": "estimate"},
+      "east": {"low": 900, "high": 1200, "basis": "published", "sources": ["gangtok_tours"]},
+      "north": {"low": 1850, "high": 2700, "basis": "published", "sources": ["dheeraj_budget"]}
+    },
+    "east_vehicle_fee_2027": {"small": 1500, "large": 2500, "basis": "published", "sources": ["vehicle_fee_2027"]}
+  }
+}

@@ -1,359 +1,159 @@
-/**
- * TripPlannerAPI.tsx
- * 
- * Helper module for integrating /plan-trip API with React frontend.
- * Handles requests, responses, error handling, and loading states.
- * 
- * Usage:
- *   const { itinerary, loading, error } = await tripPlannerAPI.planTrip({
- *     destination: "Sikkim",
- *     days: 3,
- *     budget: 30000,
- *     travel_style: "family"
- *   });
- */
+/** Client for the backend's /plan-trip endpoint, plus export and share helpers. */
+
+export type TravelStyle = "budget" | "family" | "adventure" | "honeymoon";
 
 export interface TripRequest {
   destination: string;
   days: number;
+  /** Total for the whole group, in rupees */
   budget: number;
-  travel_style: "budget" | "family" | "adventure" | "honeymoon";
+  members: number;
+  travel_style: TravelStyle;
+  /** YYYY-MM-DD */
+  start_date: string;
+  indian_citizens: boolean;
 }
 
-export interface Activity {
-  destination: string;
-  timing: string;
-  stay: string;
-  estimated_cost: string;
+export interface Source {
+  title: string;
+  url: string;
+}
+
+export interface CostRange {
+  low: number;
+  high: number;
+}
+
+export interface Stop {
+  id: string;
+  name: string;
   description: string;
+  lat: number;
+  lng: number;
+  arrive: string;
+  leave: string;
+  drive_minutes: number;
+  drive_km: number;
+  fee_per_person: number;
+  fee_is_estimate: boolean;
+  hours: string;
+  hours_are_estimate: boolean;
+  permit_required: boolean;
+  sources: Source[];
+}
+
+export interface TripDay {
+  day: number;
+  date: string;
+  weekday: string;
+  start_base: string;
+  end_base: string;
+  overnight: string | null;
+  start: string | null;
+  finish: string | null;
+  lunch: string | null;
+  stops: Stop[];
+  last_drive_minutes: number;
+  last_drive_km: number;
+  drive_minutes: number;
+  drive_km: number;
+  cost: CostRange;
 }
 
 export interface TripPlan {
-  [day: string]: Activity[];
-}
-
-export interface TripResponse {
-  plan: TripPlan;
-  total_places: number;
-  successfully_geocoded: number;
-  failed_places: string[];
-  total_distance_km: number;
-  travel_tips: string;
-  optimization_info: {
-    total_clusters: number;
-    places_per_day: number[];
-    method: string;
+  request: TripRequest;
+  days: TripDay[];
+  totals: { places: number; drive_km: number; drive_minutes: number };
+  budget: CostRange & {
+    status: "fits" | "tight" | "over";
+    requested: number;
+    expected: number;
+    comfort_level: string;
+    transport: string;
+    breakdown: Record<string, CostRange>;
   };
+  warnings: string[];
+  permits: string[];
+  excluded: { name: string; reason: string }[];
+  sources: Source[];
+  data_reviewed: string;
 }
 
-export interface ApiError {
-  error: string;
-  places_found?: number;
-}
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-// Use import.meta.env for Vite (or default to localhost:5000 for development)
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string) || "http://localhost:5000";
-
-/**
- * Plan a trip with geographic optimization
- */
-export async function planTrip(request: TripRequest): Promise<{
-  success: boolean;
-  data?: TripResponse;
-  error?: string;
-}> {
+/** Returns the plan, or throws an Error with a message that can be shown to the user. */
+export async function planTrip(request: TripRequest): Promise<TripPlan> {
+  let response: Response;
   try {
-    // Validate input
-    if (!request.destination?.trim()) {
-      return { success: false, error: "Destination is required" };
-    }
-
-    if (request.days < 1 || request.days > 30) {
-      return { success: false, error: "Days must be between 1 and 30" };
-    }
-
-    if (request.budget < 1000) {
-      return { success: false, error: "Budget must be at least ₹1000" };
-    }
-
-    const validStyles = ["budget", "family", "adventure", "honeymoon"];
-    if (!validStyles.includes(request.travel_style)) {
-      return { success: false, error: "Invalid travel style" };
-    }
-
-    // Make API request
-    const response = await fetch(`${API_BASE_URL}/plan-trip`, {
+    response = await fetch(`${API_BASE_URL}/plan-trip`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(request)
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
     });
-
-    if (!response.ok) {
-      const errorData = (await response.json()) as ApiError;
-      return {
-        success: false,
-        error: errorData.error || "Failed to generate itinerary"
-      };
-    }
-
-    const data = (await response.json()) as TripResponse;
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Network error";
-    return { success: false, error: message };
+  } catch {
+    throw new Error("Can't reach the trip planner server. Is the backend running?");
   }
-}
-
-/**
- * Get health status of the API
- */
-export async function checkApiHealth(): Promise<{
-  isHealthy: boolean;
-  message: string;
-}> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/health`);
-    if (response.ok) {
-      return {
-        isHealthy: true,
-        message: "API is running"
-      };
-    }
-  } catch (error) {
-    // API not running
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) {
+    throw new Error(body?.error || "Could not build a plan. Please try again.");
   }
-
-  return {
-    isHealthy: false,
-    message: "API is not available"
-  };
+  return body as TripPlan;
 }
 
-/**
- * Format itinerary for display
- */
-export function formatItinerary(plan: TripPlan): {
-  days: { day: string; activities: Activity[] }[];
-} {
-  return {
-    days: Object.entries(plan).map(([day, activities]) => ({
-      day,
-      activities
-    }))
-  };
+export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+export const formatRange = ({ low, high }: CostRange) =>
+  low === high ? formatRupees(low) : `${formatRupees(low)}–${formatRupees(high)}`;
+
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && `${hours} h`, (rest || !hours) && `${rest} min`].filter(Boolean).join(" ");
 }
 
-/**
- * Extract day number from day string (e.g., "Day 1" -> 1)
- */
-export function getDayNumber(dayString: string): number {
-  const match = dayString.match(/\d+/);
-  return match ? parseInt(match[0]) : 0;
-}
-
-/**
- * Calculate estimated daily cost
- */
-export function calculateDailyCost(activities: Activity[]): {
-  min: number;
-  max: number;
-  estimate: string;
-} {
-  let totalMin = 0;
-  let totalMax = 0;
-
-  activities.forEach((activity) => {
-    // Parse cost strings like "₹250-500"
-    const match = activity.estimated_cost.match(/₹(\d+)-?(\d*)/);
-    if (match) {
-      totalMin += parseInt(match[1]);
-      totalMax += match[2] ? parseInt(match[2]) : parseInt(match[1]);
+export function planToCSV(plan: TripPlan): string {
+  const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+  const rows: (string | number)[][] = [
+    ["Day", "Date", "Place", "Arrive", "Leave", "Drive before (min)", "Fee per person", "Overnight"],
+  ];
+  for (const day of plan.days) {
+    const overnight = day.overnight ?? "";
+    if (!day.stops.length) {
+      const text = day.drive_minutes ? `Drive to ${day.end_base}` : "Free day";
+      rows.push([day.day, day.date, text, "", "", day.drive_minutes, "", overnight]);
     }
-  });
-
-  return {
-    min: totalMin,
-    max: totalMax || totalMin,
-    estimate: `₹${totalMin}-${totalMax || totalMin}`
-  };
-}
-
-/**
- * Sort activities by timing
- */
-export function sortActivitiesByTime(activities: Activity[]): Activity[] {
-  return [...activities].sort((a, b) => {
-    const timeA = a.timing.split(" - ")[0]; // Get start time
-    const timeB = b.timing.split(" - ")[0];
-    return timeA.localeCompare(timeB);
-  });
-}
-
-/**
- * Get travel style icon
- */
-export function getTravelStyleIcon(
-  style: string
-): "MapPin" | "Heart" | "Mountain" | "Wallet" {
-  switch (style) {
-    case "adventure":
-      return "Mountain";
-    case "honeymoon":
-      return "Heart";
-    case "family":
-      return "MapPin";
-    case "budget":
-    default:
-      return "Wallet";
-  }
-}
-
-/**
- * Get travel style label
- */
-export function getTravelStyleLabel(style: string): string {
-  const labels: Record<string, string> = {
-    budget: "Budget Travel",
-    family: "Family Vacation",
-    adventure: "Adventure Seeker",
-    honeymoon: "Honeymoon Package"
-  };
-  return labels[style] || style;
-}
-
-/**
- * Parse travel tips into sections
- */
-export function parseTravelTips(
-  tips: string
-): { section: string; content: string }[] {
-  // Split by sentences and group into logical sections
-  const sentences = tips.split(/(?<=[.!?])\s+/);
-  const sections = [];
-
-  let currentSection = {
-    section: "Travel Tips",
-    content: ""
-  };
-
-  sentences.forEach((sentence, idx) => {
-    if (sentence.includes("Best time") && idx > 0) {
-      sections.push(currentSection);
-      currentSection = { section: "Best Time to Visit", content: sentence };
-    } else if (sentence.includes("Pack") && idx > 0) {
-      sections.push(currentSection);
-      currentSection = { section: "Packing Tips", content: sentence };
-    } else if (sentence.includes("Local") && idx > 0) {
-      sections.push(currentSection);
-      currentSection = { section: "Local Guide", content: sentence };
-    } else {
-      currentSection.content += (currentSection.content ? " " : "") + sentence;
+    for (const stop of day.stops) {
+      rows.push([day.day, day.date, stop.name, stop.arrive, stop.leave, stop.drive_minutes,
+        stop.fee_per_person, overnight]);
     }
-  });
-
-  if (currentSection.content) {
-    sections.push(currentSection);
   }
-
-  return sections.length > 0 ? sections : [{ section: "Tips", content: tips }];
+  return rows.map((row) => row.map(quote).join(",")).join("\n");
 }
 
-/**
- * Export itinerary to JSON
- */
-export function exportItineraryAsJSON(
-  itinerary: TripResponse,
-  filename: string = "itinerary.json"
-): void {
-  const element = document.createElement("a");
-  element.setAttribute(
-    "href",
-    "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(itinerary, null, 2))
-  );
-  element.setAttribute("download", filename);
-  element.style.display = "none";
-  document.body.appendChild(element);
-  element.click();
-  document.body.removeChild(element);
+export function planToText(plan: TripPlan): string {
+  const lines = [
+    `My ${plan.days.length}-day Sikkim plan`,
+    `${plan.totals.places} places, about ${plan.totals.drive_km} km by road`,
+    `Expected cost: ${formatRange(plan.budget)}`,
+  ];
+  for (const day of plan.days) {
+    lines.push("", `Day ${day.day} (${day.weekday})`);
+    for (const stop of day.stops) lines.push(`• ${stop.arrive} ${stop.name}`);
+    if (!day.stops.length) lines.push(day.drive_minutes ? `• Drive to ${day.end_base}` : "• Free day");
+    if (day.overnight) lines.push(`Night in ${day.overnight}`);
+  }
+  return lines.join("\n");
 }
 
-/**
- * Export itinerary to CSV
- */
-export function exportItineraryAsCSV(
-  itinerary: TripResponse,
-  filename: string = "itinerary.csv"
-): void {
-  let csv = "Day,Destination,Time,Cost,Description\n";
-
-  Object.entries(itinerary.plan).forEach(([day, activities]) => {
-    activities.forEach((activity) => {
-      csv += `"${day}","${activity.destination}","${activity.timing}","${activity.estimated_cost}","${activity.description}"\n`;
-    });
-  });
-
-  const element = document.createElement("a");
-  element.setAttribute("href", "data:text/csv;charset=utf-8," + encodeURIComponent(csv));
-  element.setAttribute("download", filename);
-  element.style.display = "none";
-  document.body.appendChild(element);
-  element.click();
-  document.body.removeChild(element);
+export function downloadFile(content: string, filename: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
-/**
- * Share itinerary via WhatsApp
- */
-export function shareViWhatsApp(itinerary: TripResponse): void {
-  let message = `🌍 Check out my optimized trip itinerary!\n\n`;
-  message += `📍 Total Places: ${itinerary.total_places}\n`;
-  message += `📏 Total Distance: ${itinerary.total_distance_km} km\n\n`;
-
-  Object.entries(itinerary.plan).forEach(([day, activities]) => {
-    message += `${day}:\n`;
-    activities.forEach((activity) => {
-      message += `  • ${activity.destination} (${activity.timing})\n`;
-    });
-    message += "\n";
-  });
-
-  const encodedMessage = encodeURIComponent(message);
-  window.open(`https://wa.me/?text=${encodedMessage}`, "_blank");
+export function shareOnWhatsApp(plan: TripPlan): void {
+  window.open(`https://wa.me/?text=${encodeURIComponent(planToText(plan))}`, "_blank", "noopener");
 }
-
-/**
- * Share itinerary via Email
- */
-export function shareViaEmail(itinerary: TripResponse): void {
-  let body = "Check out my optimized trip itinerary!\n\n";
-  body += `Total Places: ${itinerary.total_places}\n`;
-  body += `Total Distance: ${itinerary.total_distance_km} km\n\n`;
-
-  Object.entries(itinerary.plan).forEach(([day, activities]) => {
-    body += `${day}:\n`;
-    activities.forEach((activity) => {
-      body += `  • ${activity.destination} (${activity.timing}): ${activity.estimated_cost}\n`;
-    });
-    body += "\n";
-  });
-
-  window.location.href = `mailto:?subject=My Trip Itinerary&body=${encodeURIComponent(body)}`;
-}
-
-export default {
-  planTrip,
-  checkApiHealth,
-  formatItinerary,
-  getDayNumber,
-  calculateDailyCost,
-  sortActivitiesByTime,
-  getTravelStyleIcon,
-  getTravelStyleLabel,
-  parseTravelTips,
-  exportItineraryAsJSON,
-  exportItineraryAsCSV,
-  shareViWhatsApp,
-  shareViaEmail
-};
