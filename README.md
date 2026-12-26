@@ -1,4 +1,4 @@
-# Smart Tourism Planner for Sikkim and Himachal Pradesh
+# Smart Tourism Planner for Sikkim
 
 ## Run it locally
 
@@ -17,7 +17,9 @@ npm install
 npm run dev
 ```
 
-The frontend calls `http://localhost:5000` for trip plans. Set `VITE_API_URL` to use another address.
+The frontend calls `http://localhost:5000`. Set `VITE_API_URL` to use another address.
+
+The chatbot needs a [Groq API key](https://console.groq.com/keys). Copy `.env.example` to `.env`, add the key and restart the backend. The first question downloads a small embedding model (about 90 MB); without it, the chatbot uses keyword search only.
 
 ## How the trip planner works
 
@@ -27,7 +29,30 @@ The frontend calls `http://localhost:5000` for trip plans. Set `VITE_API_URL` to
 2. **Search:** `backend/trip_planner.py` finds feasible stops for each day, then uses beam search to choose overnight bases and stops that suit the travel style and budget.
 3. **Check:** `check_plan` re-verifies the finished plan (hours, closed days, permits, driving limits, totals). A plan that fails is never returned.
 
-Tests: `pip install -r requirements-dev.txt && python -m pytest` in `backend`, and `npm test` for the frontend.
+## How the chatbot works
+
+`POST /chat` answers questions with retrieval-augmented generation (RAG) and tool calling:
+
+1. **Knowledge base:** `backend/knowledge.py` turns the planner's data and `backend/data/sikkim_guide.json` into short passages with sources.
+2. **Search:** BM25 keyword search and MiniLM embeddings, merged with reciprocal rank fusion.
+3. **Answer:** `backend/chatbot.py` gives the LLM the best passages. It can search again or call the trip planner.
+4. **Sources:** the backend turns the passage numbers the LLM cites into links and drops numbers that don't exist. The prompt tells it to say "I don't know" when the passages don't answer the question.
+
+### Search results
+
+`python evals/evaluate.py` on 50 questions and 49 passages:
+
+| Search | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| Keyword | 0.88 | 0.94 | 0.98 | 0.92 |
+| Vector | 0.92 | 1.00 | 1.00 | 0.96 |
+| Hybrid | 0.92 | 0.98 | 1.00 | 0.95 |
+
+The questions were written by the same author as the passages, so expect lower scores on real users' questions. `python evals/evaluate.py --answers` scores the LLM's answers too.
+
+## Tests
+
+`pip install -r requirements-dev.txt && python -m pytest` in `backend`, and `npm test` for the frontend.
 
 ---
 

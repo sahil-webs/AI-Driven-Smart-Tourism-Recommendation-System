@@ -109,6 +109,13 @@ def test_budget_changes_the_plan():
     assert poor["budget"]["comfort_level"] == "economy"
 
 
+@pytest.mark.parametrize("style", tp.STYLES)
+def test_small_budget_does_not_leave_empty_days(style):
+    plan = tp.plan_trip(request(days=4, budget=25000, travel_style=style))
+    assert plan["budget"]["expected"] <= 25000
+    assert all(day["stops"] for day in plan["days"])
+
+
 def test_impossible_budget_is_reported():
     plan = tp.plan_trip(request(budget=2000))
     assert plan["budget"]["status"] == "over"

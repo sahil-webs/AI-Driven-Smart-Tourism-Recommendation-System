@@ -1,0 +1,501 @@
+{
+ "answerable": [
+  {
+   "question": "Can I visit Nathula on a Monday?",
+   "passages": [
+    "place_nathula"
+   ],
+   "answer_contains": [
+    "closed",
+    "no"
+   ]
+  },
+  {
+   "question": "Which days is the China border pass shut?",
+   "passages": [
+    "place_nathula"
+   ],
+   "answer_contains": [
+    "monday"
+   ]
+  },
+  {
+   "question": "Is Nathula open in January?",
+   "passages": [
+    "place_nathula",
+    "season_winter"
+   ],
+   "answer_contains": [
+    "snow",
+    "closed",
+    "shut"
+   ]
+  },
+  {
+   "question": "How much is the permit for Nathu La?",
+   "passages": [
+    "place_nathula"
+   ],
+   "answer_contains": [
+    "200"
+   ]
+  },
+  {
+   "question": "I have an OCI card, can I see the border at Nathula?",
+   "passages": [
+    "permit_foreigners_protected",
+    "place_nathula"
+   ],
+   "answer_contains": [
+    "not",
+    "no"
+   ]
+  },
+  {
+   "question": "How high is Tsomgo Lake?",
+   "passages": [
+    "place_tsomgo"
+   ],
+   "answer_contains": [
+    "3,750",
+    "3750"
+   ]
+  },
+  {
+   "question": "Do I need a permit for Changu Lake?",
+   "passages": [
+    "place_tsomgo",
+    "permit_indians",
+    "permit_foreigners_protected"
+   ],
+   "answer_contains": [
+    "permit"
+   ]
+  },
+  {
+   "question": "What time does Rumtek Monastery open?",
+   "passages": [
+    "place_rumtek"
+   ],
+   "answer_contains": [
+    "9",
+    "09:00"
+   ]
+  },
+  {
+   "question": "Entry ticket price for Rumtek",
+   "passages": [
+    "place_rumtek"
+   ],
+   "answer_contains": [
+    "50"
+   ]
+  },
+  {
+   "question": "Where can I shop and eat momos in Gangtok?",
+   "passages": [
+    "place_mg_marg"
+   ],
+   "answer_contains": [
+    "marg"
+   ]
+  },
+  {
+   "question": "Good spot near Gangtok for sunrise over Kanchenjunga",
+   "passages": [
+    "place_tashi"
+   ],
+   "answer_contains": [
+    "tashi"
+   ]
+  },
+  {
+   "question": "Waterfall close to Gangtok for kids",
+   "passages": [
+    "place_ban_jhakri"
+   ],
+   "answer_contains": [
+    "jhakri"
+   ]
+  },
+  {
+   "question": "What is the Buddha statue park in Ravangla like?",
+   "passages": [
+    "place_buddha_park"
+   ],
+   "answer_contains": [
+    "130"
+   ]
+  },
+  {
+   "question": "Cost to enter Char Dham in Namchi",
+   "passages": [
+    "place_char_dham"
+   ],
+   "answer_contains": [
+    "50"
+   ]
+  },
+  {
+   "question": "Which hill has the giant Guru Padmasambhava statue?",
+   "passages": [
+    "place_samdruptse"
+   ],
+   "answer_contains": [
+    "samdruptse"
+   ]
+  },
+  {
+   "question": "How much do foreigners pay at Samdruptse?",
+   "passages": [
+    "place_samdruptse"
+   ],
+   "answer_contains": [
+    "200"
+   ]
+  },
+  {
+   "question": "Is the glass skywalk open in August?",
+   "passages": [
+    "place_skywalk"
+   ],
+   "answer_contains": [
+    "closed",
+    "closure"
+   ]
+  },
+  {
+   "question": "Pelling skywalk ticket price",
+   "passages": [
+    "place_skywalk"
+   ],
+   "answer_contains": [
+    "100"
+   ]
+  },
+  {
+   "question": "Where are the ruins of the old royal capital?",
+   "passages": [
+    "place_rabdentse"
+   ],
+   "answer_contains": [
+    "rabdentse"
+   ]
+  },
+  {
+   "question": "Which lake is sacred to both Hindus and Buddhists?",
+   "passages": [
+    "place_khecheopalri"
+   ],
+   "answer_contains": [
+    "khecheopalri"
+   ]
+  },
+  {
+   "question": "How far is Yuksom from Pelling?",
+   "passages": [
+    "place_yuksom"
+   ],
+   "answer_contains": [
+    "40"
+   ]
+  },
+  {
+   "question": "What was the first capital of Sikkim?",
+   "passages": [
+    "place_yuksom"
+   ],
+   "answer_contains": [
+    "yuksom"
+   ]
+  },
+  {
+   "question": "When does Pemayangtse Monastery close?",
+   "passages": [
+    "place_pemayangtse"
+   ],
+   "answer_contains": [
+    "17:00",
+    "5"
+   ]
+  },
+  {
+   "question": "How long is the drive from Gangtok to Lachung?",
+   "passages": [
+    "road_gangtok_lachung"
+   ],
+   "answer_contains": [
+    "6"
+   ]
+  },
+  {
+   "question": "Gangtok to Pelling distance",
+   "passages": [
+    "road_gangtok_pelling"
+   ],
+   "answer_contains": [
+    "124"
+   ]
+  },
+  {
+   "question": "Travel time between Namchi and Ravangla",
+   "passages": [
+    "road_namchi_ravangla"
+   ],
+   "answer_contains": [
+    "1"
+   ]
+  },
+  {
+   "question": "How many hours from Ravangla to Pelling?",
+   "passages": [
+    "road_ravangla_pelling"
+   ],
+   "answer_contains": [
+    "2"
+   ]
+  },
+  {
+   "question": "Which month is best to see flowers in Yumthang?",
+   "passages": [
+    "season_spring",
+    "place_yumthang"
+   ],
+   "answer_contains": [
+    "april",
+    "may"
+   ]
+  },
+  {
+   "question": "Is it a bad idea to come in July?",
+   "passages": [
+    "season_monsoon"
+   ],
+   "answer_contains": [
+    "landslide",
+    "rain",
+    "monsoon"
+   ]
+  },
+  {
+   "question": "When are the mountain views clearest?",
+   "passages": [
+    "season_autumn"
+   ],
+   "answer_contains": [
+    "october",
+    "november"
+   ]
+  },
+  {
+   "question": "I want to see snow, when should I come?",
+   "passages": [
+    "season_winter"
+   ],
+   "answer_contains": [
+    "december",
+    "january",
+    "february"
+   ]
+  },
+  {
+   "question": "Nearest working airport to Gangtok",
+   "passages": [
+    "reach_bagdogra",
+    "reach_pakyong"
+   ],
+   "answer_contains": [
+    "bagdogra"
+   ]
+  },
+  {
+   "question": "Are there flights to Pakyong?",
+   "passages": [
+    "reach_pakyong"
+   ],
+   "answer_contains": [
+    "no"
+   ]
+  },
+  {
+   "question": "Which railway station should I book for Sikkim?",
+   "passages": [
+    "reach_train"
+   ],
+   "answer_contains": [
+    "jalpaiguri"
+   ]
+  },
+  {
+   "question": "Cheapest way from Siliguri to Gangtok",
+   "passages": [
+    "reach_shared"
+   ],
+   "answer_contains": [
+    "500",
+    "shared"
+   ]
+  },
+  {
+   "question": "Do Indians need a permit just to enter Sikkim?",
+   "passages": [
+    "permit_indians"
+   ],
+   "answer_contains": [
+    "not",
+    "no"
+   ]
+  },
+  {
+   "question": "What paperwork does a British tourist need to enter Sikkim?",
+   "passages": [
+    "permit_foreigners"
+   ],
+   "answer_contains": [
+    "restricted area permit",
+    "rap"
+   ]
+  },
+  {
+   "question": "Can a foreigner travel alone to Yumthang?",
+   "passages": [
+    "permit_foreigners_protected"
+   ],
+   "answer_contains": [
+    "two",
+    "no"
+   ]
+  },
+  {
+   "question": "Is a PAN card enough as ID for permits?",
+   "passages": [
+    "permit_documents"
+   ],
+   "answer_contains": [
+    "not",
+    "no"
+   ]
+  },
+  {
+   "question": "How do I avoid getting mountain sickness?",
+   "passages": [
+    "altitude_ascent"
+   ],
+   "answer_contains": [
+    "gradual",
+    "slow"
+   ]
+  },
+  {
+   "question": "My father is 70 with a heart problem, is Nathula safe for him?",
+   "passages": [
+    "altitude_children"
+   ],
+   "answer_contains": [
+    "doctor"
+   ]
+  },
+  {
+   "question": "Should I buy an oxygen can at the lake?",
+   "passages": [
+    "altitude_oxygen"
+   ],
+   "answer_contains": [
+    "little",
+    "not"
+   ]
+  },
+  {
+   "question": "What clothes should I carry?",
+   "passages": [
+    "packing"
+   ],
+   "answer_contains": [
+    "layers",
+    "warm"
+   ]
+  },
+  {
+   "question": "Can I withdraw money at Nathula?",
+   "passages": [
+    "cash"
+   ],
+   "answer_contains": [
+    "no"
+   ]
+  },
+  {
+   "question": "Can I bring bottled water in plastic bottles?",
+   "passages": [
+    "plastic"
+   ],
+   "answer_contains": [
+    "ban",
+    "reusable"
+   ]
+  },
+  {
+   "question": "Is the road to Gurudongmar Lake open now?",
+   "passages": [
+    "gurudongmar"
+   ],
+   "answer_contains": [
+    "uncertain",
+    "disagree",
+    "check"
+   ]
+  },
+  {
+   "question": "When is Losar in 2027?",
+   "passages": [
+    "festivals"
+   ],
+   "answer_contains": [
+    "7 february",
+    "february 7"
+   ]
+  },
+  {
+   "question": "What does a private taxi to Nathula cost?",
+   "passages": [
+    "nathula_taxi"
+   ],
+   "answer_contains": [
+    "6,500",
+    "6500"
+   ]
+  },
+  {
+   "question": "New 2027 charge for tourist cars going to Tsomgo",
+   "passages": [
+    "vehicle_fee"
+   ],
+   "answer_contains": [
+    "1,500",
+    "1500"
+   ]
+  },
+  {
+   "question": "How much money per day does a backpacker need?",
+   "passages": [
+    "daily_cost"
+   ],
+   "answer_contains": [
+    "2,000",
+    "2000"
+   ]
+  }
+ ],
+ "unanswerable": [
+  "What is the best beach in Goa?",
+  "Which hotel in Gangtok has a swimming pool?",
+  "What is the phone number of the Lachung police station?",
+  "How much is the Gangtok ropeway ticket?",
+  "What is the live weather in Pelling right now?",
+  "Is there Jio network in Lachung?",
+  "Who won the cricket world cup in 2011?",
+  "What are the houseboat prices in Kerala?",
+  "How much does the Goecha La trek cost?",
+  "When is the Gangtok zoo closed?"
+ ]
+}
