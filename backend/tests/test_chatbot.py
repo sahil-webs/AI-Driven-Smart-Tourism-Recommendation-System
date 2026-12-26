@@ -20,6 +20,7 @@ def no_real_settings(monkeypatch):
     """Tests must not use, or depend on, the keys in a developer's .env file."""
     for name in ("GROQ_API_KEY", "GEMINI_API_KEY", "GROQ_MODEL", "GEMINI_MODEL"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(chatbot, "RETRY_SECONDS", 0)
 
 
 def user(text):
@@ -163,7 +164,7 @@ def test_missing_key_is_explained():
     assert "GROQ_API_KEY or GEMINI_API_KEY" in response.get_json()["error"]
 
 
-@pytest.mark.parametrize("groq_status, our_status", [(401, 503), (404, 503), (429, 429), (500, 502), (200, 502)])
+@pytest.mark.parametrize("groq_status, our_status", [(401, 503), (404, 503), (429, 429), (503, 429), (500, 502), (200, 502)])
 def test_groq_errors(monkeypatch, groq_status, our_status):
     reply = requests.Response()
     reply.status_code, reply._content = groq_status, b"{}"
@@ -172,6 +173,32 @@ def test_groq_errors(monkeypatch, groq_status, our_status):
     response = app.test_client().post("/chat", json={"messages": user("hi")})
     assert response.status_code == our_status
     assert "test-key" not in response.get_data(as_text=True)
+
+
+MAIN, BACKUP = "gemini-3.8-flash", "gemini-3.5-flash-lite"
+
+
+@pytest.mark.parametrize("statuses, models, our_status", [
+    ([503, 200], [MAIN, MAIN], 200),
+    ([503, 503, 200], [MAIN, MAIN, BACKUP], 200),
+    ([429, 200], [MAIN, BACKUP], 200),
+    ([503, 503, 503], [MAIN, MAIN, BACKUP], 429),
+    ([503, 503, 404], [MAIN, MAIN, BACKUP], 429),
+    ([400], [MAIN], 502),
+])
+def test_overloaded_model_is_retried_then_replaced(monkeypatch, statuses, models, our_status):
+    used, remaining = [], list(statuses)
+
+    def post(url, json, timeout, headers):
+        used.append(json["model"])
+        reply = requests.Response()
+        reply.status_code, reply._content = remaining.pop(0), b'{"choices": [{"message": {"content": "Hello!"}}]}'
+        return reply
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "post", post)
+    assert app.test_client().post("/chat", json={"messages": user("hi")}).status_code == our_status
+    assert used == models
 
 
 def test_gemini_bad_key(monkeypatch):
