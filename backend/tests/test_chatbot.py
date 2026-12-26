@@ -185,14 +185,21 @@ MAIN, BACKUP = "gemini-3.8-flash", "gemini-3.5-flash-lite"
     ([503, 503, 503], [MAIN, MAIN, BACKUP], 429),
     ([503, 503, 404], [MAIN, MAIN, BACKUP], 429),
     ([400], [MAIN], 502),
+    ([None, 200], [MAIN, BACKUP], 200),  # None: no reply at all
+    ([503, None, 200], [MAIN, MAIN, BACKUP], 200),
+    ([None, None], [MAIN, BACKUP], 502),
+    ([503, 503, None], [MAIN, MAIN, BACKUP], 429),
 ])
 def test_overloaded_model_is_retried_then_replaced(monkeypatch, statuses, models, our_status):
     used, remaining = [], list(statuses)
 
     def post(url, json, timeout, headers):
         used.append(json["model"])
+        status = remaining.pop(0)
+        if status is None:
+            raise requests.Timeout("too slow")
         reply = requests.Response()
-        reply.status_code, reply._content = remaining.pop(0), b'{"choices": [{"message": {"content": "Hello!"}}]}'
+        reply.status_code, reply._content = status, b'{"choices": [{"message": {"content": "Hello!"}}]}'
         return reply
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")

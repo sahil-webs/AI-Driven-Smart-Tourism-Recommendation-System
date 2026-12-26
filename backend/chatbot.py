@@ -26,13 +26,14 @@ PROVIDERS = [
     {"name": "Groq", "env": "GROQ", "model": "openai/gpt-oss-120b",
      "url": "https://api.groq.com/openai/v1/chat/completions"},
     {"name": "Gemini", "env": "GEMINI", "model": "gemini-3.8-flash",
-     "backup_model": "gemini-3.5-flash-lite",  # used while the main model is overloaded or out of quota
+     "backup_model": "gemini-3.5-flash-lite",  # used while the main model is overloaded, too slow or out of quota
      "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"},
 ]
 MAX_HISTORY, MAX_CHARS = 10, 2000
 MAX_TOOL_ROUNDS = 3
 OVERLOADED = (429, 500, 502, 503, 504)
 RETRY_SECONDS = 2
+TIMEOUT_SECONDS = 30
 UNKNOWN = "I don't know"
 
 SYSTEM_PROMPT = """You are TravelBuddy, a travel assistant for Sikkim, India. Today is {today}.
@@ -118,24 +119,28 @@ def call_llm(messages, allow_tools=True):
             "tools": TOOLS, "tool_choice": "auto" if allow_tools else "none"}
 
     def send(model):
+        """The response, or None if there was none (timeout or no connection)."""
         try:
-            reply = requests.post(provider["url"], json={**body, "model": model}, timeout=45,
+            reply = requests.post(provider["url"], json={**body, "model": model}, timeout=TIMEOUT_SECONDS,
                                   headers={"Authorization": f"Bearer {key}"})
         except requests.RequestException as error:
-            log.warning("%s request failed: %s", name, error)
-            raise ChatError("Can't reach the AI service. Please try again.", 502) from None
+            log.warning("%s (%s) request failed: %s", name, model, error)
+            return None
         if not reply.ok:
             log.warning("%s (%s) returned %s: %s", name, model, reply.status_code, reply.text[:500])
         return reply
 
     response = send(model)
-    if response.status_code in OVERLOADED and response.status_code != 429:  # a used-up quota won't recover in seconds
+    # A used-up quota (429) won't recover in seconds, and a second timeout would keep the user waiting
+    if response is not None and response.status_code in OVERLOADED and response.status_code != 429:
         time.sleep(RETRY_SECONDS)
         response = send(model)
-    if response.status_code in OVERLOADED and provider.get("backup_model"):
+    if (response is None or response.status_code in OVERLOADED) and provider.get("backup_model"):
         backup = send(provider["backup_model"])
-        if backup.ok:
+        if backup is not None and backup.ok:
             response = backup
+    if response is None:
+        raise ChatError(f"{name} didn't reply. Check your internet connection and try again.", 502)
     # Gemini reports a bad key as 400 instead of 401
     if response.status_code in (401, 403) or (response.status_code == 400 and "valid API key" in response.text):
         raise ChatError(f"{name} rejected the API key. Check {provider['env']}_API_KEY in the .env file.", 503)
