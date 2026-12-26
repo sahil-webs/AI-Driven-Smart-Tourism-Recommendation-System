@@ -1,4 +1,4 @@
-"""RAG chatbot: an LLM on Groq that answers from the knowledge base and can run the trip planner.
+"""RAG chatbot: an LLM (Groq or Google Gemini) that answers from the knowledge base and can run the trip planner.
 
 For each message we first search the knowledge base ourselves, so the model
 always sees relevant facts. It can then search again or call the planner.
@@ -19,8 +19,14 @@ from trip_planner import MAX_DAYS, STYLES, PlanError, plan_trip
 
 log = logging.getLogger(__name__)
 
-API_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = "openai/gpt-oss-120b"  # must support tool calling; override with GROQ_MODEL
+# Both accept the same OpenAI-style request. The first one with a key in .env is used.
+# The model must support tool calling; override it with GROQ_MODEL or GEMINI_MODEL.
+PROVIDERS = [
+    {"name": "Groq", "env": "GROQ", "model": "openai/gpt-oss-120b",
+     "url": "https://api.groq.com/openai/v1/chat/completions"},
+    {"name": "Gemini", "env": "GEMINI", "model": "gemini-3.8-flash",
+     "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"},
+]
 MAX_HISTORY, MAX_CHARS = 10, 2000
 MAX_TOOL_ROUNDS = 3
 UNKNOWN = "I don't know"
@@ -92,25 +98,35 @@ def clean_messages(messages):
 
 # ------------------------------------------------------------------- LLM call
 
+def setting(name):
+    return os.environ.get(name, "").strip()
+
+
 def call_llm(messages, allow_tools=True):
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise ChatError("The chatbot isn't set up yet: add GROQ_API_KEY to the .env file and restart "
-                        "the backend.", 503)
-    body = {"model": os.environ.get("GROQ_MODEL") or DEFAULT_MODEL, "messages": messages,
-            "temperature": 0.2, "max_completion_tokens": 2000,
+    provider = next((p for p in PROVIDERS if setting(f"{p['env']}_API_KEY")), None)
+    if provider is None:
+        raise ChatError("The chatbot isn't set up yet: add GROQ_API_KEY or GEMINI_API_KEY to the .env file "
+                        "and restart the backend.", 503)
+    name, key = provider["name"], setting(f"{provider['env']}_API_KEY")
+    model = setting(f"{provider['env']}_MODEL") or provider["model"]
+    body = {"model": model, "messages": messages,
+            "temperature": 0.2, "max_completion_tokens": 4000,  # includes the model's hidden reasoning
             "tools": TOOLS, "tool_choice": "auto" if allow_tools else "none"}
     try:
-        response = requests.post(API_URL, json=body, timeout=45, headers={"Authorization": f"Bearer {key}"})
+        response = requests.post(provider["url"], json=body, timeout=45, headers={"Authorization": f"Bearer {key}"})
     except requests.RequestException as error:
-        log.warning("Groq request failed: %s", error)
+        log.warning("%s request failed: %s", name, error)
         raise ChatError("Can't reach the AI service. Please try again.", 502) from None
-    if response.status_code in (401, 403):
-        raise ChatError("Groq rejected the API key. Check GROQ_API_KEY in the .env file.", 503)
+    # Gemini reports a bad key as 400 instead of 401
+    if response.status_code in (401, 403) or (response.status_code == 400 and "valid API key" in response.text):
+        raise ChatError(f"{name} rejected the API key. Check {provider['env']}_API_KEY in the .env file.", 503)
+    if response.status_code == 404:
+        raise ChatError(f"{name} has no model called {model}. Set {provider['env']}_MODEL in the .env file "
+                        "to a current one.", 503)
     if response.status_code == 429:
         raise ChatError("The AI service is busy. Please wait a minute and try again.", 429)
     if not response.ok:
-        log.warning("Groq returned %s: %s", response.status_code, response.text[:500])
+        log.warning("%s returned %s: %s", name, response.status_code, response.text[:500])
         raise ChatError("The AI service had a problem. Please try again.", 502)
     try:
         return response.json()["choices"][0]["message"]

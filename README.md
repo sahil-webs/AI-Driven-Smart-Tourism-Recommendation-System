@@ -19,7 +19,7 @@ npm run dev
 
 The frontend calls `http://localhost:5000`. Set `VITE_API_URL` to use another address.
 
-The chatbot needs a [Groq API key](https://console.groq.com/keys). Copy `.env.example` to `.env`, add the key and restart the backend. The first question downloads a small embedding model (about 90 MB); without it, the chatbot uses keyword search only.
+The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys). Copy `.env.example` to `.env`, add one key and restart the backend. The first question downloads a small embedding model (about 90 MB); without it, the chatbot uses keyword search only.
 
 ## How the trip planner works
 

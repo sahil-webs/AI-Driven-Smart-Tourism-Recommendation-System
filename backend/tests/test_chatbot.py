@@ -15,6 +15,13 @@ def keyword_search_only(monkeypatch):
     monkeypatch.setattr(knowledge, "_embedder", lambda: None)
 
 
+@pytest.fixture(autouse=True)
+def no_real_settings(monkeypatch):
+    """Tests must not use, or depend on, the keys in a developer's .env file."""
+    for name in ("GROQ_API_KEY", "GEMINI_API_KEY", "GROQ_MODEL", "GEMINI_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+
+
 def user(text):
     return [{"role": "user", "content": text}]
 
@@ -150,14 +157,13 @@ def test_api_rejects_bad_messages(body):
     assert app.test_client().post("/chat", json=body).status_code == 400
 
 
-def test_missing_key_is_explained(monkeypatch):
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+def test_missing_key_is_explained():
     response = app.test_client().post("/chat", json={"messages": user("hi")})
     assert response.status_code == 503
-    assert "GROQ_API_KEY" in response.get_json()["error"]
+    assert "GROQ_API_KEY or GEMINI_API_KEY" in response.get_json()["error"]
 
 
-@pytest.mark.parametrize("groq_status, our_status", [(401, 503), (429, 429), (500, 502), (200, 502)])
+@pytest.mark.parametrize("groq_status, our_status", [(401, 503), (404, 503), (429, 429), (500, 502), (200, 502)])
 def test_groq_errors(monkeypatch, groq_status, our_status):
     reply = requests.Response()
     reply.status_code, reply._content = groq_status, b"{}"
@@ -168,7 +174,22 @@ def test_groq_errors(monkeypatch, groq_status, our_status):
     assert "test-key" not in response.get_data(as_text=True)
 
 
-def test_request_sent_to_groq(monkeypatch):
+def test_gemini_bad_key(monkeypatch):
+    reply = requests.Response()  # what the real service returns for a wrong key
+    reply.status_code, reply._content = 400, b'[{"error": {"message": "Please pass a valid API key"}}]'
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "post", lambda *a, **k: reply)
+    response = app.test_client().post("/chat", json={"messages": user("hi")})
+    assert response.status_code == 503
+    assert "Gemini rejected" in response.get_json()["error"]
+
+
+@pytest.mark.parametrize("keys, host, model", [
+    (["GROQ"], "https://api.groq.com/", "openai/gpt-oss-120b"),
+    (["GEMINI"], "https://generativelanguage.googleapis.com/", "gemini-3.8-flash"),
+    (["GROQ", "GEMINI"], "https://api.groq.com/", "openai/gpt-oss-120b"),
+])
+def test_request_sent_to_the_provider(monkeypatch, keys, host, model):
     sent = {}
 
     def post(url, json, timeout, headers):
@@ -177,9 +198,11 @@ def test_request_sent_to_groq(monkeypatch):
         reply.status_code, reply._content = 200, b'{"choices": [{"message": {"content": "Hello!"}}]}'
         return reply
 
-    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    for name in keys:
+        monkeypatch.setenv(f"{name}_API_KEY", "test-key")
     monkeypatch.setattr(requests, "post", post)
     response = app.test_client().post("/chat", json={"messages": user("hi")})
     assert response.get_json()["reply"] == "Hello!"
-    assert sent["url"].startswith("https://api.groq.com/") and sent["auth"] == "Bearer test-key"
+    assert sent["url"].startswith(host) and sent["model"] == model
+    assert sent["auth"] == "Bearer test-key"
     assert {t["function"]["name"] for t in sent["tools"]} == {"search_knowledge", "plan_trip"}

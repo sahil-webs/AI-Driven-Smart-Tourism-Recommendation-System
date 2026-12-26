@@ -1,7 +1,7 @@
 """Score the chatbot on evals/questions.json.
 
     python evals/evaluate.py             # search only, no API key needed
-    python evals/evaluate.py --answers   # full answers, needs GROQ_API_KEY
+    python evals/evaluate.py --answers   # full answers, needs an API key in .env
 
 hit@k: share of questions with a correct passage in the first k results.
 MRR:   mean of 1/rank of the first correct passage (1.0 = always first).
@@ -54,8 +54,15 @@ def answers_report(pause):
     import chatbot
 
     def ask(question):
-        time.sleep(pause)  # stay inside the free-tier rate limit
-        return chatbot.answer([{"role": "user", "content": question}], today=date.today())
+        for attempt in range(4):
+            time.sleep(pause)  # stay inside the free-tier rate limit
+            try:
+                return chatbot.answer([{"role": "user", "content": question}], today=date.today())
+            except chatbot.ChatError as error:
+                if error.status != 429 or attempt == 3:
+                    raise
+                print("  rate limit reached, waiting a minute")
+                time.sleep(60)
 
     correct = cited = declined = 0
     for item in QUESTIONS["answerable"]:
@@ -80,7 +87,7 @@ def answers_report(pause):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--answers", action="store_true")
-    parser.add_argument("--pause", type=float, default=3, help="seconds between questions")
+    parser.add_argument("--pause", type=float, default=6, help="seconds between questions")
     options = parser.parse_args()
     search_report()
     if options.answers:
