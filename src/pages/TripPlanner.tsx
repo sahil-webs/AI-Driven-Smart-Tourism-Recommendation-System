@@ -5,6 +5,7 @@ import heroImage from "@/assets/hero-main.jpg";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Heart, Loader2, Minus, Mountain, PiggyBank, Plus, Users } from "lucide-react";
+import { useSlow } from "@/hooks/use-slow";
 import { formatRupees, planTrip, type TravelStyle, type TripPlan } from "@/lib/tripPlannerAPI";
 
 const MAX_DAYS = 10;
@@ -71,6 +72,7 @@ const TripPlanner = () => {
   const [indianCitizens, setIndianCitizens] = useState(true);
 
   const [loading, setLoading] = useState(false);
+  const slow = useSlow(loading);
   const [error, setError] = useState("");
   const [plan, setPlan] = useState<TripPlan | null>(null);
   const formRef = useRef<HTMLElement>(null);
@@ -229,7 +231,7 @@ const TripPlanner = () => {
           >
             {loading ? (
               <>
-                <Loader2 size={20} className="animate-spin" /> Checking roads, opening days and permits...
+                <Loader2 size={20} className="animate-spin" /> {slow ? "Still working, this can take a minute..." : "Checking roads, opening days and permits..."}
               </>
             ) : (
               <>

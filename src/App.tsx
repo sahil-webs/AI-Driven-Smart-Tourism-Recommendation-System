@@ -31,6 +31,7 @@
 // export default App;
 import TripPlanner from "./pages/TripPlanner";
 import Chatbot from "./components/Chatbot";
+import { API_BASE_URL } from "./lib/tripPlannerAPI";
 
 import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
@@ -52,6 +53,11 @@ function ScrollToTop() {
 }
 
 function App() {
+  // The free server sleeps when nobody uses it. Wake it now, so it's ready when the visitor needs it.
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/health`).catch(() => {});
+  }, []);
+
   return (
     <HashRouter>
       <ScrollToTop />

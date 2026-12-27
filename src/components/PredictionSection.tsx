@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CloudSun, Loader2, Thermometer } from "lucide-react";
+import { useSlow } from "@/hooks/use-slow";
 import { API_BASE_URL } from "@/lib/tripPlannerAPI";
 
 interface Props {
@@ -34,6 +35,7 @@ const PredictionSection = ({ stateName, locations }: Props) => {
   const [travelDate, setTravelDate] = useState("");
   const [prediction, setPrediction] = useState<PredictionData | null>(null);
   const [loading, setLoading] = useState(false);
+  const slow = useSlow(loading);
   const [error, setError] = useState("");
 
   const predict = async (event: FormEvent) => {
@@ -85,7 +87,7 @@ const PredictionSection = ({ stateName, locations }: Props) => {
             />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
-            {loading ? <><Loader2 size={18} className="animate-spin" /> Predicting...</> : "Predict crowds"}
+            {loading ? <><Loader2 size={18} className="animate-spin" /> {slow ? "Waking up the server..." : "Predicting..."}</> : "Predict crowds"}
           </button>
         </form>
 

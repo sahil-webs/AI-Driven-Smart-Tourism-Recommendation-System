@@ -3,6 +3,7 @@ import { Maximize2, Minimize2, RotateCcw, Send, SquarePen, Volume2, VolumeX, X }
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { MigoFace } from '@/components/MigoFace';
+import { useSlow } from '@/hooks/use-slow';
 import { OPEN_CHAT_EVENT, sendChat, toSpeech, type ChatSource } from '@/lib/chatAPI';
 
 interface Message {
@@ -120,6 +121,7 @@ export const Chatbot: React.FC = () => {
   const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const isSlow = useSlow(isLoading);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const lastQuestionRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -366,7 +368,7 @@ export const Chatbot: React.FC = () => {
             <div className="flex items-center gap-2">
               <MigoFace className="h-8 w-8 motion-safe:animate-bounce" />
               <p className="rounded-xl rounded-tl-none border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 motion-safe:animate-pulse">
-                Migo is thinking...
+                {isSlow ? 'Still working. If the server was asleep, this can take a minute.' : 'Migo is thinking...'}
               </p>
             </div>
           ) : (
