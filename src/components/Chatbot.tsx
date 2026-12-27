@@ -138,6 +138,13 @@ export const Chatbot: React.FC = () => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen, isFullScreen]);
 
+  // The greeting would cover the page's own buttons while scrolling
+  useEffect(() => {
+    const hide = () => window.scrollY > 200 && setShowGreeting(false);
+    window.addEventListener('scroll', hide, { passive: true });
+    return () => window.removeEventListener('scroll', hide);
+  }, []);
+
   const openChat = () => {
     setIsOpen(true);
     setShowGreeting(false);
@@ -254,7 +261,7 @@ export const Chatbot: React.FC = () => {
         )}
         <button
           onClick={openChat}
-          className="group relative h-20 w-20 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 p-2 shadow-xl ring-4 ring-white/70 transition-transform duration-300 hover:scale-110 active:scale-95"
+          className="group relative h-16 w-16 rounded-full sm:h-20 sm:w-20 bg-gradient-to-br from-emerald-400 to-teal-600 p-2 shadow-xl ring-4 ring-white/70 transition-transform duration-300 hover:scale-110 active:scale-95"
           aria-label="Open chat"
         >
           <span className="block motion-safe:animate-[migo-float_3s_ease-in-out_infinite]">

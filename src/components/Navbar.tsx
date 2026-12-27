@@ -3,8 +3,10 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 
-const Navbar = () => {
+/** `dark` keeps the bar dark after scrolling, for pages with a dark background. */
+const Navbar = ({ dark = false }: { dark?: boolean }) => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const isLight = isScrolled && !dark;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -28,7 +30,7 @@ const Navbar = () => {
       transition={{ duration: 0.6 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-background/95 backdrop-blur-md shadow-md py-4"
+          ? `${dark ? "bg-slate-950/80" : "bg-background/95"} backdrop-blur-md shadow-md py-4`
           : "bg-transparent py-6"
       }`}
     >
@@ -40,7 +42,7 @@ const Navbar = () => {
             <Link
               to="/"
               className={`font-medium transition-colors duration-300 link-underline ${
-                isScrolled
+                isLight
                   ? "text-foreground hover:text-primary"
                   : "text-primary-foreground/90 hover:text-primary-foreground"
               }`}
@@ -51,7 +53,7 @@ const Navbar = () => {
             <Link
               to="/state/sikkim"
               className={`font-medium transition-colors duration-300 link-underline ${
-                isScrolled
+                isLight
                   ? "text-foreground hover:text-primary"
                   : "text-primary-foreground/90 hover:text-primary-foreground"
               }`}
@@ -62,7 +64,7 @@ const Navbar = () => {
             <Link
               to="/state/himachal-pradesh"
               className={`font-medium transition-colors duration-300 link-underline ${
-                isScrolled
+                isLight
                   ? "text-foreground hover:text-primary"
                   : "text-primary-foreground/90 hover:text-primary-foreground"
               }`}
@@ -74,7 +76,7 @@ const Navbar = () => {
             <Link
               to="/planner"
               className={`font-medium transition-colors duration-300 link-underline ${
-                isScrolled
+                isLight
                   ? "text-foreground hover:text-primary"
                   : "text-primary-foreground/90 hover:text-primary-foreground"
               }`}
@@ -86,7 +88,7 @@ const Navbar = () => {
             <div className="relative group">
               <button
                 className={`font-medium transition-colors duration-300 link-underline ${
-                  isScrolled
+                  isLight
                     ? "text-foreground hover:text-primary"
                     : "text-primary-foreground/90 hover:text-primary-foreground"
                 }`}
@@ -112,7 +114,7 @@ const Navbar = () => {
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className={`md:hidden p-2 transition-colors duration-300 ${
-              isScrolled ? "text-foreground" : "text-primary-foreground"
+              isLight ? "text-foreground" : "text-primary-foreground"
             }`}
             aria-label="Toggle menu"
           >
