@@ -77,7 +77,7 @@ def load_passages():
     data = load_region()
     guide = json.loads((DATA_DIR / "sikkim_guide.json").read_text(encoding="utf-8"))
     passages = [*_place_passages(data), *_road_passages(data)]
-    passages += [{**p, "aliases": "", "sources": [guide["sources"][s] for s in p["sources"]]}
+    passages += [{"aliases": "", **p, "sources": [guide["sources"][s] for s in p["sources"]]}
                  for p in guide["passages"]]
     return passages
 

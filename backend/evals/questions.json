@@ -302,7 +302,8 @@
    "question": "Nearest working airport to Gangtok",
    "passages": [
     "reach_bagdogra",
-    "reach_pakyong"
+    "reach_pakyong",
+    "reach_overview"
    ],
    "answer_contains": [
     "bagdogra"
@@ -311,7 +312,8 @@
   {
    "question": "Are there flights to Pakyong?",
    "passages": [
-    "reach_pakyong"
+    "reach_pakyong",
+    "reach_overview"
    ],
    "answer_contains": [
     "no"
@@ -320,7 +322,8 @@
   {
    "question": "Which railway station should I book for Sikkim?",
    "passages": [
-    "reach_train"
+    "reach_train",
+    "reach_overview"
    ],
    "answer_contains": [
     "jalpaiguri"
@@ -329,7 +332,8 @@
   {
    "question": "Cheapest way from Siliguri to Gangtok",
    "passages": [
-    "reach_shared"
+    "reach_shared",
+    "reach_overview"
    ],
    "answer_contains": [
     "500",
@@ -483,6 +487,25 @@
    "answer_contains": [
     "2,000",
     "2000"
+   ]
+  },
+  {
+   "question": "How do I reach Gangtok?",
+   "passages": [
+    "reach_overview"
+   ],
+   "answer_contains": [
+    "bagdogra"
+   ]
+  },
+  {
+   "question": "I live in Delhi, how do I travel to Sikkim?",
+   "passages": [
+    "reach_overview"
+   ],
+   "answer_contains": [
+    "bagdogra",
+    "jalpaiguri"
    ]
   }
  ],

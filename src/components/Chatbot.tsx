@@ -3,7 +3,6 @@ import { Send, X, MessageCircle, Volume2, VolumeX } from 'lucide-react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { sendChat, toSpeech, type ChatSource } from '@/lib/chatAPI';
-import { VoiceInput } from './VoiceInput';
 
 interface Message {
   id: string;
@@ -155,7 +154,7 @@ export const Chatbot: React.FC = () => {
     setPlayingMessageId(null);
   };
 
-  const sendMessage = async (text: string, speakReply = false) => {
+  const sendMessage = async (text: string) => {
     const content = text.trim();
     if (!content || isLoading) return;
 
@@ -169,9 +168,7 @@ export const Chatbot: React.FC = () => {
       const { reply, sources } = await sendChat(
         conversation.map(({ role, content }) => ({ role: role === 'bot' ? 'assistant' : 'user', content })),
       );
-      const id = generateId();
-      setMessages((prev) => [...prev, { id, role: 'bot', content: reply, sources }]);
-      if (speakReply) speakMessage(reply, id);
+      setMessages((prev) => [...prev, { id: generateId(), role: 'bot', content: reply, sources }]);
     } catch (err) {
       const content = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
       // The failed question is marked local too, so a retry doesn't send it twice
@@ -372,7 +369,6 @@ export const Chatbot: React.FC = () => {
                 className="min-w-0 flex-1 px-4 py-2 border-2 border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-emerald-500 transition-all duration-300 disabled:bg-slate-100"
                 disabled={isLoading}
               />
-              <VoiceInput onTranscript={(transcript) => sendMessage(transcript, true)} isLoading={isLoading} />
               <button
                 onClick={() => sendMessage(input)}
                 disabled={isLoading || !input.trim()}

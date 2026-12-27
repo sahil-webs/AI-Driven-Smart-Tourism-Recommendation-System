@@ -6,6 +6,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 from chatbot import ChatError, answer
+from knowledge import search
 from trip_planner import PlanError, plan_trip
 
 load_dotenv(Path(__file__).parents[1] / ".env")
@@ -114,4 +115,6 @@ def predict():
 
 
 if __name__ == "__main__":
+    print("Loading the search model. The first time, this downloads about 90 MB.")
+    search("Gangtok")  # so that the first question doesn't have to wait for it
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

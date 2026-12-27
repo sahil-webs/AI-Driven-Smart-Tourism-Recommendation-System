@@ -25,8 +25,8 @@ log = logging.getLogger(__name__)
 PROVIDERS = [
     {"name": "Groq", "env": "GROQ", "model": "openai/gpt-oss-120b",
      "url": "https://api.groq.com/openai/v1/chat/completions"},
-    {"name": "Gemini", "env": "GEMINI", "model": "gemini-3.8-flash",
-     "backup_model": "gemini-3.5-flash-lite",  # used while the main model is overloaded, too slow or out of quota
+    {"name": "Gemini", "env": "GEMINI", "model": "gemini-3.5-flash-lite",  # answers fastest
+     "backup_model": "gemini-3.8-flash",  # used while the main model is overloaded, too slow or out of quota
      "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"},
 ]
 MAX_HISTORY, MAX_CHARS = 10, 2000

@@ -19,7 +19,7 @@ npm run dev
 
 The frontend calls `http://localhost:5000`. Set `VITE_API_URL` to use another address.
 
-The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys). Copy `.env.example` to `.env`, add one key and restart the backend. The first question downloads a small embedding model (about 90 MB); without it, the chatbot uses keyword search only.
+The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys). Copy `.env.example` to `.env`, add one key and restart the backend. The first start downloads a small embedding model (about 90 MB); without it, the chatbot uses keyword search only.
 
 ## How the trip planner works
 
@@ -40,13 +40,13 @@ The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/ap
 
 ### Search results
 
-`python evals/evaluate.py` on 50 questions and 49 passages:
+`python evals/evaluate.py` on 52 questions and 50 passages:
 
 | Search | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| Keyword | 0.88 | 0.94 | 0.98 | 0.92 |
+| Keyword | 0.87 | 0.94 | 0.98 | 0.91 |
 | Vector | 0.92 | 1.00 | 1.00 | 0.96 |
-| Hybrid | 0.92 | 0.98 | 1.00 | 0.95 |
+| Hybrid | 0.94 | 0.98 | 1.00 | 0.96 |
 
 The questions were written by the same author as the passages, so expect lower scores on real users' questions. `python evals/evaluate.py --answers` scores the LLM's answers too.
 

@@ -65,6 +65,7 @@ def test_passages_match_the_planner_data():
     ("Changu Lake permit", "place_tsomgo"),
     ("gangtok to lachung drive time", "road_gangtok_lachung"),
     ("plastic water bottles", "plastic"),
+    ("How do I reach Gangtok?", "reach_overview"),
 ])
 def test_keyword_search(query, expected):
     assert expected in [p["id"] for p in knowledge.search(query, 3)]
@@ -175,7 +176,7 @@ def test_groq_errors(monkeypatch, groq_status, our_status):
     assert "test-key" not in response.get_data(as_text=True)
 
 
-MAIN, BACKUP = "gemini-3.8-flash", "gemini-3.5-flash-lite"
+MAIN, BACKUP = "gemini-3.5-flash-lite", "gemini-3.8-flash"
 
 
 @pytest.mark.parametrize("statuses, models, our_status", [
@@ -220,7 +221,7 @@ def test_gemini_bad_key(monkeypatch):
 
 @pytest.mark.parametrize("keys, host, model", [
     (["GROQ"], "https://api.groq.com/", "openai/gpt-oss-120b"),
-    (["GEMINI"], "https://generativelanguage.googleapis.com/", "gemini-3.8-flash"),
+    (["GEMINI"], "https://generativelanguage.googleapis.com/", "gemini-3.5-flash-lite"),
     (["GROQ", "GEMINI"], "https://api.groq.com/", "openai/gpt-oss-120b"),
 ])
 def test_request_sent_to_the_provider(monkeypatch, keys, host, model):
