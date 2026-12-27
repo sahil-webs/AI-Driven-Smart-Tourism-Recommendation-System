@@ -65,27 +65,6 @@ const Navbar = () => {
             >
               Plan Trip
             </Link>
-
-            {/* Contact Dropdown */}
-            <div className="relative group">
-              <button
-                className="font-medium text-white/90 transition-colors duration-300 link-underline hover:text-white"
-              >
-                Contact
-              </button>
-
-              <div className="absolute left-0 top-full mt-3 w-72 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-white/15 bg-slate-950/95 rounded-xl shadow-lg p-4">
-                <p className="text-sm text-slate-300 mb-3">
-                  Contact Details
-                </p>
-                <p className="text-white font-medium">
-                  📞 +91 98765 43210
-                </p>
-                <p className="text-white font-medium mt-2">
-                  ✉️ exploreindia@gmail.com
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Mobile Menu Button */}
@@ -139,17 +118,6 @@ const Navbar = () => {
               >
                 Plan Trip
               </Link>
-
-              {/* Contact */}
-              <div className="pt-3 border-t border-white/15">
-                <p className="text-white font-medium">Contact</p>
-                <p className="text-slate-300 text-sm mt-1">
-                  📞 +91 98765 43210
-                </p>
-                <p className="text-slate-300 text-sm">
-                  ✉️ exploreindia@gmail.com
-                </p>
-              </div>
             </div>
           </motion.div>
         )}
