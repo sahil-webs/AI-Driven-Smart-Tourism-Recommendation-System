@@ -1,5 +1,7 @@
 # Smart Tourism Planner for Sikkim and Himachal Pradesh
 
+**Live site:** https://ai-driven-smart-tourism-recommendat.vercel.app (the first request can take about a minute while the free server wakes up)
+
 ## Run it locally
 
 Backend (Python 3.10+), in one terminal:
