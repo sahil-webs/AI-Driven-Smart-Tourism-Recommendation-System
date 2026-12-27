@@ -1,4 +1,4 @@
-# For tests and for training the crowd model
+# For tests and evals/check_crowd_data.py
 pandas
 pytest
 scikit-learn

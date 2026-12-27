@@ -3,18 +3,12 @@ import { CloudSun, Loader2, Thermometer } from "lucide-react";
 import { useSlow } from "@/hooks/use-slow";
 import { API_BASE_URL } from "@/lib/tripPlannerAPI";
 
-interface Props {
-  stateName: string;
-  locations: { id: string; name: string }[];
-}
-
 interface PredictionData {
   destination: string;
   crowd_level: string;
   weather: string;
   avg_temp: number;
-  recommendation: string;
-  travel_tips: string;
+  reason: string;
 }
 
 const SIKKIM_SPOTS = [
@@ -28,10 +22,8 @@ const LEVELS: Record<string, { bars: number; bar: string; text: string }> = {
   High: { bars: 3, bar: "bg-red-400", text: "text-red-300" },
 };
 
-const PredictionSection = ({ stateName, locations }: Props) => {
-  const spots = stateName === "Sikkim" ? SIKKIM_SPOTS : locations.map(({ name }) => name);
-
-  const [spot, setSpot] = useState(spots[0] ?? "");
+const PredictionSection = () => {
+  const [spot, setSpot] = useState(SIKKIM_SPOTS[0]);
   const [travelDate, setTravelDate] = useState("");
   const [prediction, setPrediction] = useState<PredictionData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,7 +65,7 @@ const PredictionSection = ({ stateName, locations }: Props) => {
           <div>
             <label htmlFor="crowd-place" className="field-label">Place</label>
             <select id="crowd-place" value={spot} onChange={(e) => setSpot(e.target.value)} className="field">
-              {spots.map((name) => <option key={name} className="bg-slate-900">{name}</option>)}
+              {SIKKIM_SPOTS.map((name) => <option key={name} className="bg-slate-900">{name}</option>)}
             </select>
           </div>
           <div>
@@ -104,7 +96,7 @@ const PredictionSection = ({ stateName, locations }: Props) => {
             <div className="space-y-5">
               <div>
                 <p className="text-slate-300">Expected crowd at {prediction.destination}</p>
-                <p className={`text-5xl font-bold ${level?.text ?? ""}`}>{prediction.crowd_level}</p>
+                <p className={`text-5xl font-bold ${level?.text ?? "text-slate-200"}`}>{prediction.crowd_level}</p>
               </div>
               <div className="flex gap-2" aria-hidden="true">
                 {[1, 2, 3].map((bar) => (
@@ -115,7 +107,8 @@ const PredictionSection = ({ stateName, locations }: Props) => {
                 <span className="flex items-center gap-2"><Thermometer size={18} /> {prediction.avg_temp}°C</span>
                 <span className="flex items-center gap-2"><CloudSun size={18} /> {prediction.weather}</span>
               </p>
-              <p className="text-slate-200">{prediction.recommendation} {prediction.travel_tips}</p>
+              <p className="text-slate-200">{prediction.reason}</p>
+              <p className="text-sm text-slate-400">An estimate for all of Sikkim, based on reported visitor numbers.</p>
             </div>
           )}
         </div>

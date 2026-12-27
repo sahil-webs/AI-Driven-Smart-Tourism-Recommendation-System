@@ -1,0 +1,18 @@
+{
+  "about": "Domestic visitors to Sikkim by month, from the state tourism department as reported in the news. June to September 2025 is what is left of the yearly total, split like 2007 in the chart on page 54 of the state plan (read by eye).",
+  "visitors": {
+    "2025": {"1": 192973, "2": 87377, "3": 177200, "4": 172111, "5": 213570, "10": 77522, "11": 177577, "12": 239701},
+    "2026": {"1": 220717, "2": 108418, "3": 218964, "4": 232748, "5": 249516, "6": 204000}
+  },
+  "year_totals": {"2025": 1635650},
+  "monsoon_split_2007": {"6": 24000, "7": 14000, "8": 15500, "9": 18000},
+  "long_term_share": {"10": 0.1006},
+  "notes": {"10": "It is usually a popular month, but damaged roads kept visitors away in 2025, so this is less certain."},
+  "sources": {
+    "2025, January to May": "https://www.sikkimexpress.com/news-details/sikkim-records-843-lakh-domestic-tourists-till-may-24-surge-over-2024-in-domestic-footfalls-foreign-arrivals-dip-25",
+    "2025, October to December and total": "https://eastmojo.com/sikkim/2026/01/07/sikkim-records-17-12-lakh-tourists-in-2025-foreign-tourists-dip/",
+    "2026, January to May": "https://eastmojo.com/sikkim/2026/07/03/sikkim-tourist-footfall-surpasses-1-million-in-five-months-of-2026/",
+    "2026, June (rounded, from a tour company)": "https://www.sikkimtours.online/sikkim-tourism-boom.html",
+    "Monsoon split and long-term October share": "https://www.sikkim.gov.in/uploads/DeptUploads/Strategy_Development_Process_20240509.pdf"
+  }
+}

@@ -57,67 +57,15 @@ def chat_route():
 
 @app.route("/predict", methods=["POST"])
 def predict():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Send a place and a date."}), 400
     try:
-        data = request.get_json(silent=True)
-        if not isinstance(data, dict):
-            return jsonify({"error": "Send a place and a date."}), 400
-        destination = data.get("destination", "Gangtok")
-        date = str(data.get("date", ""))
-
-        # Altitude mapping
-        altitudes = {
-            "Gangtok": 1650,
-            "Tsomgo Lake": 3753,
-            "Nathula Pass": 4310,
-            "Pelling": 2150,
-            "Yuksom": 1780,
-            "Ravangla": 2100,
-            "Namchi": 1675,
-            "Lachung": 2600,
-            "Lachen": 2750,
-            "Rumtek Monastery": 1500,
-            "Zuluk": 2865,
-            "Yumthang Valley": 3564,
-            "Manali": 2050,
-            "Spiti Valley": 3800,
-            "Dharamshala": 1457
-        }
-        
-        # To avoid encoder errors for non-Sikkim places if model only trained on Sikkim
-        # If destination is not in Sikkim, fallback to a Sikkim place for the model
-        model_spot = destination
-        sikkim_spots = ["Gangtok", "Tsomgo Lake", "Nathula Pass", "Pelling", "Yuksom", "Ravangla", "Namchi", "Lachung", "Lachen", "Rumtek Monastery", "Zuluk"]
-        if destination not in sikkim_spots:
-            model_spot = "Gangtok" # fallback just to run the model
-
-        altitude = altitudes.get(destination, 2000)
-
-        try:
-            result = predict_crowd(date, model_spot, float(altitude))
-        except ValueError:
-            return jsonify({"error": "Choose a valid travel date."}), 400
-
-        crowd_level = result["crowd_level"]
-        crowd_emoji = "🟢" if crowd_level == "Low" else "🟡" if crowd_level == "Medium" else "🔴"
-        
-        recommendation = f"Based on the predicted {crowd_level.lower()} crowd level, it is a great time to visit {destination}." if crowd_level == "Low" else f"Expect moderate crowds at {destination}." if crowd_level == "Medium" else f"Expect heavy crowds at {destination}. Plan ahead!"
-        
-        travel_tips = "Carry warm clothes and stay hydrated."
-
-        return jsonify({
-            "destination": destination,
-            "date": date,
-            "crowd_level": crowd_level,
-            "crowd_emoji": crowd_emoji,
-            "weather": result["weather"],
-            "avg_temp": result["avg_temp"],
-            "recommendation": recommendation,
-            "travel_tips": travel_tips
-        })
-
-    except Exception:
-        app.logger.exception("Prediction failed")
-        return jsonify({"error": "Something went wrong. Please try again."}), 500
+        return jsonify(predict_crowd(str(data.get("destination")), str(data.get("date"))))
+    except KeyError:
+        return jsonify({"error": "Crowd predictions are only available for places in Sikkim."}), 400
+    except ValueError:
+        return jsonify({"error": "Choose a valid travel date."}), 400
 
 
 if __name__ == "__main__":
