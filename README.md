@@ -50,6 +50,19 @@ The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/ap
 
 The questions were written by the same author as the passages, so expect lower scores on real users' questions. `python evals/evaluate.py --answers` scores the LLM's answers too.
 
+## How the crowd predictor works
+
+`backend/train_sikkim_model.py` trains a logistic regression on the CSV files for 2022 to 2025, using the place, month, weekday and whether it is a holiday. It saves the weights to `crowd_model.json` (2 KB), so the backend doesn't need scikit-learn. To train it again, run `pip install -r requirements-dev.txt` and then `python train_sikkim_model.py` in `backend`.
+
+Trained on 2022 to 2024 and tested on 2025:
+
+| Model | Accuracy | Macro F1 |
+|---|---|---|
+| Logistic regression | 0.507 | 0.497 |
+| Always the most common level | 0.502 | 0.223 |
+
+The accuracy is low because crowds in this data depend on little except weekends and holidays. The data also looks generated rather than measured, so treat predictions as a demo.
+
 ## Tests
 
 `pip install -r requirements-dev.txt && python -m pytest` in `backend`, and `npm test` for the frontend.

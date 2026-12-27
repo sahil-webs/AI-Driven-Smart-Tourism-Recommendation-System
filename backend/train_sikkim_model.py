@@ -1,114 +1,80 @@
+"""Train the crowd model and save it as crowd_model.json.
+
+    python train_sikkim_model.py
+
+Tests on 2025 with a model trained on 2022-2024, then trains on every year and
+saves the result. Needs requirements-dev.txt. The backend doesn't need
+scikit-learn, because the saved model is only a table of weights.
+"""
+
+import json
+
 import pandas as pd
-import pickle
-from sklearn.preprocessing import LabelEncoder
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.compose import make_column_transformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder
 
-# ===============================
-# 1. LOAD DATA
-# ===============================
+from sikkim_predictor import MODEL_PATH
 
-df_2022 = pd.read_csv("correct_2022.csv")
-df_2023 = pd.read_csv("correct_2023.csv")
-df_2024 = pd.read_csv("correct_2024.csv")
-df_2025 = pd.read_csv("correct_2025.csv")
+YEARS = range(2022, 2026)
+FEATURES = ["tourist_spot", "month", "weekday", "is_holiday"]
 
-df_2022["year"] = 2022
-df_2023["year"] = 2023
-df_2024["year"] = 2024
-df_2025["year"] = 2025
 
-df = pd.concat([df_2022, df_2023, df_2024, df_2025], ignore_index=True)
-df.columns = df.columns.str.strip()
+def load_data():
+    data = pd.concat([pd.read_csv(MODEL_PATH.with_name(f"correct_{year}.csv")) for year in YEARS])
+    dates = pd.to_datetime(data["date"])
+    return pd.DataFrame({
+        "year": dates.dt.year,
+        "month_day": dates.dt.strftime("%m-%d"),
+        "tourist_spot": data["tourist_spot"].str.strip(),
+        "month": dates.dt.month,
+        "weekday": dates.dt.day_of_week,
+        "is_holiday": data["is_holiday"].astype(str).str.upper().eq("TRUE").astype(int),  # includes weekends
+        "crowd_level": data["crowd_level"].str.strip(),
+    })
 
-df['is_weekend'] = df['is_weekend'].map({True: 1, False: 0})
-df['is_holiday'] = df['is_holiday'].map({True: 1, False: 0})
 
-df['day'] = df['day'].str.strip()
-df['tourist_spot'] = df['tourist_spot'].str.strip()
-df['weather_condition'] = df['weather_condition'].str.lower()
+def train(data):
+    encoder = make_column_transformer((OneHotEncoder(handle_unknown="ignore"), FEATURES))
+    return make_pipeline(encoder, LogisticRegression(max_iter=1000)).fit(data[FEATURES], data["crowd_level"])
 
-# ===============================
-# 2. ENCODING
-# ===============================
 
-categorical_cols = ['day', 'tourist_spot', 'weather_condition']
-encoders = {}
+def fixed_holidays(data):
+    """Dates that are a holiday in every year, such as 26 January."""
+    every_year = data.groupby("month_day")["is_holiday"].min()
+    return sorted(every_year[every_year == 1].index)
 
-for col in categorical_cols:
-    le = LabelEncoder()
-    df[col] = le.fit_transform(df[col])
-    encoders[col] = le
 
-target_encoder = LabelEncoder()
-df['crowd_level_encoded'] = target_encoder.fit_transform(df['crowd_level'])
+def evaluate(data):
+    past, test = data[data["year"] < 2025], data[data["year"] == 2025]
+    actual, predicted = test["crowd_level"], train(past).predict(test[FEATURES])
+    most_common = [actual.mode()[0]] * len(test)
+    for name, result in (("model", predicted), ("always the most common level", most_common)):
+        print(f"2025, {name}: accuracy {accuracy_score(actual, result):.3f}, "
+              f"macro F1 {f1_score(actual, result, average='macro', zero_division=0):.3f}")
 
-# ===============================
-# 3. CLIMATE MODELS
-# ===============================
 
-climate_features = [
-    'day', 'month', 'is_weekend',
-    'tourist_spot', 'altitude_m'
-]
+def save(data):
+    pipeline = train(data)
+    encoder, model = pipeline[0].named_transformers_["onehotencoder"], pipeline[1]
+    weights, column = {}, 0
+    for feature, values in zip(FEATURES, encoder.categories_):
+        weights[feature] = {}
+        for value in values:
+            weights[feature][str(value)] = [round(w, 4) for w in model.coef_[:, column]]
+            column += 1
+    MODEL_PATH.write_text(json.dumps({
+        "levels": list(model.classes_),
+        "intercept": [round(w, 4) for w in model.intercept_],
+        "weights": weights,
+        "fixed_holidays": fixed_holidays(data),
+    }, indent=1) + "\n", encoding="utf-8")
+    print(f"Saved {MODEL_PATH.name} ({MODEL_PATH.stat().st_size / 1024:.0f} KB)")
 
-X_climate = df[climate_features]
 
-max_temp_model = RandomForestRegressor(n_estimators=300, random_state=42)
-min_temp_model = RandomForestRegressor(n_estimators=300, random_state=42)
-humidity_model = RandomForestRegressor(n_estimators=300, random_state=42)
-wind_model = RandomForestRegressor(n_estimators=300, random_state=42)
-
-max_temp_model.fit(X_climate, df['max_temp_c'])
-min_temp_model.fit(X_climate, df['min_temp_c'])
-humidity_model.fit(X_climate, df['humidity_percent'])
-wind_model.fit(X_climate, df['wind_speed_kmh'])
-
-# ===============================
-# 4. CREATE AVG TEMP
-# ===============================
-
-df['avg_temp'] = (df['max_temp_c'] + df['min_temp_c']) / 2
-
-# ===============================
-# 5. CROWD MODEL
-# ===============================
-
-feature_cols = [
-    'day', 'month', 'is_weekend', 'is_holiday',
-    'tourist_spot', 'altitude_m',
-    'avg_temp',
-    'humidity_percent', 'wind_speed_kmh',
-    'weather_condition'
-]
-
-X = df[feature_cols]
-y = df['crowd_level_encoded']
-
-crowd_model = RandomForestClassifier(
-    n_estimators=600,
-    max_depth=16,
-    random_state=42
-)
-
-crowd_model.fit(X, y)
-
-# ===============================
-# 6. SAVE EVERYTHING
-# ===============================
-
-model_package = {
-    "crowd_model": crowd_model,
-    "max_temp_model": max_temp_model,
-    "min_temp_model": min_temp_model,
-    "humidity_model": humidity_model,
-    "wind_model": wind_model,
-    "encoders": encoders,
-    "target_encoder": target_encoder,
-    "climate_features": climate_features,
-    "feature_cols": feature_cols
-}
-
-with open("sikkim_model.pkl", "wb") as f:
-    pickle.dump(model_package, f)
-
-print("✅ Sikkim model saved as sikkim_model.pkl")
+if __name__ == "__main__":
+    dataset = load_data()
+    evaluate(dataset)
+    save(dataset)

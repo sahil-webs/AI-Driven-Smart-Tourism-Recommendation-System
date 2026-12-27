@@ -51,11 +51,11 @@ const PredictionSection = ({ stateName, locations }: Props) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ destination: spot, date: travelDate }),
       });
-      if (!response.ok) throw new Error(`The server returned ${response.status}`);
-      setPrediction(await response.json());
-    } catch (err) {
-      console.error("Prediction failed:", err);
-      setError("Couldn't get a prediction. Check that the backend is running, then try again.");
+      const body = await response.json();
+      if (response.ok) setPrediction(body);
+      else setError(body.error || "Something went wrong. Please try again.");
+    } catch {
+      setError("Can't reach the prediction server. Is the backend running?");
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ const PredictionSection = ({ stateName, locations }: Props) => {
           )}
           {!prediction && !error && (
             <p className="text-slate-300">
-              {loading ? "The first prediction can take a while." : "Choose a place and a date to see the expected crowd and weather."}
+              Choose a place and a date to see the expected crowd and typical weather.
             </p>
           )}
           {prediction && (
