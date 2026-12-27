@@ -1,0 +1,22 @@
+# Hosts the backend on Render's free plan. See "Putting it online" in README.md.
+services:
+  - type: web
+    name: sikkim-travel-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildFilter:
+      paths:
+        - backend/**
+    # The second command downloads the search model, and fails the build if it can't
+    buildCommand: pip install -r requirements.txt && python -c "import knowledge; assert knowledge._embedder()"
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: FASTEMBED_CACHE_PATH
+        value: .model_cache
+      - key: GEMINI_API_KEY
+        sync: false # Render asks for it, so the key is never in the repo

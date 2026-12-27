@@ -1,5 +1,7 @@
 fastembed
 flask
 flask-cors
+flask-limiter
+gunicorn; sys_platform != "win32"
 python-dotenv
 requests

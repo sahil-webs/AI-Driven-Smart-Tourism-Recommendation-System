@@ -31,3 +31,6 @@ __pycache__/
 
 # Secrets
 .env
+
+# Search model downloaded by the host
+.model_cache/

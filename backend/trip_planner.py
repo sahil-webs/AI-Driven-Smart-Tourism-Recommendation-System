@@ -12,8 +12,11 @@ Travel to and from Sikkim is not included.
 import heapq
 import json
 import math
+from collections import Counter
 from datetime import date, timedelta
 from functools import lru_cache
+from itertools import islice
+from operator import itemgetter
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -24,6 +27,7 @@ MAX_STOPS = 4
 LUNCH_FROM, LUNCH_BY, LUNCH_MIN = 12 * 60, 14 * 60, 45
 BEAM_WIDTH, BRANCHES = 60, 5
 FREE_DAY_PENALTY = 4
+MAX_CACHED_OPTIONS = 200
 DOWNGRADE_PENALTY = 3  # per step below the comfort level that suits the style
 TIERS = ["economy", "standard", "comfort"]
 
@@ -73,6 +77,7 @@ def _shortest_paths(graph, start):
     return best
 
 
+@lru_cache(maxsize=2048)
 def to_minutes(clock):
     hours, minutes = clock.split(":")
     return int(hours) * 60 + int(minutes)
@@ -233,19 +238,33 @@ def place_score(place, style):
     return score
 
 
+_options_cache = {}
+
+
 def day_options(data, req, style, origin, end, on, day_no):
     """Every feasible set of stops between two bases, best first."""
     if not base_reachable(data, end, day_no):
         return []
-    allowed = [k for k, p in data["places"].items()
-               if not closed_reason(p, on, day_no, req["indian_citizens"])]
+    allowed = tuple(k for k, p in data["places"].items()
+                    if not closed_reason(p, on, day_no, req["indian_citizens"]))
+    # Most days of a trip have the same open places and daylight, so the result is reused
+    key = (req["travel_style"], origin, end, allowed, day_end(style, on))
+    if key not in _options_cache:
+        if len(_options_cache) >= MAX_CACHED_OPTIONS:
+            _options_cache.clear()
+        _options_cache[key] = _find_options(data, style, origin, end, allowed, on)
+    return _options_cache[key]
+
+
+def _find_options(data, style, origin, end, allowed, on):
+    scores = {k: place_score(data["places"][k], style) for k in allowed}
     best = {}
 
     def extend(stops):
         day = simulate_day(data, style, origin, stops, end, on)
         if day is None:
             return
-        score = sum(place_score(data["places"][k], style) for k in stops)
+        score = sum(scores[k] for k in stops)
         score -= day["drive_min"] / 120 + (1 if origin != end else 0)
         if not stops and origin == end:
             score -= FREE_DAY_PENALTY
@@ -261,32 +280,45 @@ def day_options(data, req, style, origin, end, on, day_no):
     return sorted(((s, stops, d) for stops, (s, d) in best.items()), key=lambda o: -o[0])
 
 
-def search(data, req, options, tier, thrift):
-    """Beam search over days. `thrift` trades score for money (points per rupee)."""
+def search(data, req, options, tier, thrift, memo):
+    """Beam search over days. `thrift` trades score for money (points per rupee).
+
+    `memo` is shared by the searches for one trip, because they compare many of the same days.
+    """
     states = [(0.0, 0.0, HOME, frozenset(), ())]  # rank, cost, base, visited, days
     for index in range(req["days"]):
         last, on = index == req["days"] - 1, req["start_date"] + timedelta(days=index)
+        ends = [HOME] if last else list(data["bases"])
         grown = []
-        for rank, cost, base, visited, days in states:
-            for end in ([HOME] if last else data["bases"]):
-                taken = 0
-                for score, stops, day in options[index, base, end]:
-                    if stops & visited:
-                        continue
-                    price = middle(day_cost(data, req, tier, day, on, last))
-                    grown.append((rank + score - thrift * price, cost + price, end,
-                                  visited | stops, (*days, day)))
-                    taken += 1
-                    if taken == BRANCHES:
-                        break
+        for state in states:
+            rank, cost, base, visited, _ = state
+            key = tier, index, base, visited
+            if key not in memo:
+                memo[key] = [(score, _price(data, req, tier, day, on, last, index, memo), end, stops, day)
+                             for end in ends
+                             for score, stops, day in _best_unvisited(options[index, base, end], visited)]
+            for choice in memo[key]:
+                grown.append((rank + choice[0] - thrift * choice[1], cost + choice[1], choice, state))
         # Keep the best few per base, so a promising detour isn't crowded out early
-        grown.sort(key=lambda s: -s[0])
-        states, per_base = [], {}
-        for state in grown:
-            if per_base.get(state[2], 0) < BEAM_WIDTH:
-                per_base[state[2]] = per_base.get(state[2], 0) + 1
-                states.append(state)
+        grown.sort(key=itemgetter(0), reverse=True)
+        states, per_base = [], Counter()
+        for rank, cost, (_, _, end, stops, day), (_, _, _, visited, days) in grown:
+            if per_base[end] < BEAM_WIDTH:
+                per_base[end] += 1
+                states.append((rank, cost, end, visited | stops, (*days, day)))
     return states
+
+
+def _best_unvisited(options, visited):
+    """The best few options without a place that was already visited."""
+    return list(islice((o for o in options if visited.isdisjoint(o[1])), BRANCHES))
+
+
+def _price(data, req, tier, day, on, last, index, memo):
+    key = tier, index, id(day)
+    if key not in memo:
+        memo[key] = middle(day_cost(data, req, tier, day, on, last))
+    return memo[key]
 
 
 def choose_plan(data, req, style):
@@ -304,10 +336,10 @@ def choose_plan(data, req, style):
             for end in ends:
                 options[index, origin, end] = day_options(data, req, style, origin, end, on, index + 1)
     fee = req["members"] * data["costs"]["tourist_fee_per_person"]["amount"]
-    best = cheapest = None
+    best, cheapest, memo = None, None, {}
     for steps_down, tier in enumerate(reversed(TIERS[:TIERS.index(style["tier"]) + 1])):
         for thrift in (0, 0.0005, 0.002, 0.01):
-            states = search(data, req, options, tier, thrift)
+            states = search(data, req, options, tier, thrift, memo)
             for rank, cost, _, _, days in states:
                 if cost + fee <= req["budget"]:
                     score = rank + thrift * cost - DOWNGRADE_PENALTY * steps_down

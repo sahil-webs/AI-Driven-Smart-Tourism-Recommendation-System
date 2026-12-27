@@ -63,6 +63,18 @@ Trained on 2022 to 2024 and tested on 2025:
 
 The accuracy is low because crowds in this data depend on little except weekends and holidays. The data also looks generated rather than measured, so treat predictions as a demo.
 
+## Putting it online
+
+The website runs on Vercel and the backend on [Render](https://render.com), which reads `render.yaml`.
+
+1. In Render, choose **New > Blueprint**, pick this repository and enter your Gemini key when asked.
+2. When it's live, open `https://<your-service>.onrender.com/health`. It should show `{"status":"ok"}`.
+3. In the Vercel project settings, add the environment variable `VITE_API_URL` with the address from step 2, without `/health`. Then redeploy.
+
+A free server sleeps after 15 quiet minutes and can take about a minute to wake up. The website wakes it as soon as someone opens a page.
+
+The chat allows 8 questions a minute and 60 a day for each visitor, and 300 a day in total. Set `CHAT_DAILY_LIMIT` on Render to change the total.
+
 ## Tests
 
 `pip install -r requirements-dev.txt && python -m pytest` in `backend`, and `npm test` for the frontend.

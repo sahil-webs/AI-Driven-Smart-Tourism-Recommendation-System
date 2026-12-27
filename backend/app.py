@@ -7,13 +7,17 @@ from flask_cors import CORS
 
 from chatbot import ChatError, answer
 from knowledge import search
+from rate_limits import chat_for_everyone, chat_per_visitor, limit_reached, limiter, plans_per_visitor
 from sikkim_predictor import predict_crowd
 from trip_planner import PlanError, plan_trip
 
 load_dotenv(Path(__file__).parents[1] / ".env")
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 200_000
 CORS(app)   # VERY IMPORTANT (prevents CORS error)
+limiter.init_app(app)
+app.register_error_handler(429, limit_reached)
 
 @app.route("/")
 def home():
@@ -26,6 +30,7 @@ def health():
 
 
 @app.route("/plan-trip", methods=["POST"])
+@plans_per_visitor
 def plan_trip_route():
     try:
         return jsonify(plan_trip(request.get_json(silent=True)))
@@ -37,6 +42,8 @@ def plan_trip_route():
 
 
 @app.route("/chat", methods=["POST"])
+@chat_per_visitor
+@chat_for_everyone
 def chat_route():
     body = request.get_json(silent=True)
     try:
