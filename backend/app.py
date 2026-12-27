@@ -1,9 +1,15 @@
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
+from chatbot import ChatError, answer
+from knowledge import search
 from trip_planner import PlanError, plan_trip
+
+load_dotenv(Path(__file__).parents[1] / ".env")
 
 app = Flask(__name__)
 CORS(app)   # VERY IMPORTANT (prevents CORS error)
@@ -27,6 +33,18 @@ def plan_trip_route():
     except Exception:
         app.logger.exception("Trip planning failed")
         return jsonify({"error": "Could not build a plan. Please try again."}), 500
+
+
+@app.route("/chat", methods=["POST"])
+def chat_route():
+    body = request.get_json(silent=True)
+    try:
+        return jsonify(answer(body.get("messages") if isinstance(body, dict) else None))
+    except ChatError as e:
+        return jsonify({"error": str(e)}), e.status
+    except Exception:
+        app.logger.exception("Chat failed")
+        return jsonify({"error": "Something went wrong. Please try again."}), 500
 
 
 @app.route("/predict", methods=["POST"])
@@ -97,4 +115,6 @@ def predict():
 
 
 if __name__ == "__main__":
+    print("Loading the search model. The first time, this downloads about 90 MB.")
+    search("Gangtok")  # so that the first question doesn't have to wait for it
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

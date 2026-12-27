@@ -24,6 +24,7 @@ MAX_STOPS = 4
 LUNCH_FROM, LUNCH_BY, LUNCH_MIN = 12 * 60, 14 * 60, 45
 BEAM_WIDTH, BRANCHES = 60, 5
 FREE_DAY_PENALTY = 4
+DOWNGRADE_PENALTY = 3  # per step below the comfort level that suits the style
 TIERS = ["economy", "standard", "comfort"]
 
 # start / end: earliest departure, latest return to the hotel (minutes)
@@ -289,7 +290,11 @@ def search(data, req, options, tier, thrift):
 
 
 def choose_plan(data, req, style):
-    """Best plan that fits the budget, or the cheapest one found if none does."""
+    """Best plan that fits the budget, or the cheapest one found if none does.
+
+    Comfort levels are compared with each other, so a cheaper room with full days
+    can win over a nicer room with nothing to do.
+    """
     options = {}
     for index in range(req["days"]):
         on = req["start_date"] + timedelta(days=index)
@@ -299,17 +304,19 @@ def choose_plan(data, req, style):
             for end in ends:
                 options[index, origin, end] = day_options(data, req, style, origin, end, on, index + 1)
     fee = req["members"] * data["costs"]["tourist_fee_per_person"]["amount"]
-    cheapest = None
-    for tier in reversed(TIERS[:TIERS.index(style["tier"]) + 1]):
+    best = cheapest = None
+    for steps_down, tier in enumerate(reversed(TIERS[:TIERS.index(style["tier"]) + 1])):
         for thrift in (0, 0.0005, 0.002, 0.01):
             states = search(data, req, options, tier, thrift)
-            for state in states:  # already sorted best first
-                if state[1] + fee <= req["budget"]:
-                    return tier, state[4]
+            for rank, cost, _, _, days in states:
+                if cost + fee <= req["budget"]:
+                    score = rank + thrift * cost - DOWNGRADE_PENALTY * steps_down
+                    if best is None or score > best[0]:
+                        best = (score, tier, days)
             low = min(states, key=lambda s: s[1])
             if cheapest is None or low[1] < cheapest[0]:
                 cheapest = (low[1], tier, low[4])
-    return cheapest[1], cheapest[2]
+    return (best or cheapest)[1:]
 
 
 # ------------------------------------------------------------------ response

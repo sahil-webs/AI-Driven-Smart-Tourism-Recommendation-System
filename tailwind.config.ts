@@ -72,6 +72,14 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        "migo-blink": {
+          "0%, 94%, 100%": { transform: "scaleY(1)" },
+          "97%": { transform: "scaleY(0.1)" },
+        },
+        "migo-float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },

@@ -79,7 +79,7 @@ export interface TripPlan {
   data_reviewed: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 /** Returns the plan, or throws an Error with a message that can be shown to the user. */
 export async function planTrip(request: TripRequest): Promise<TripPlan> {
