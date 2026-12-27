@@ -108,7 +108,7 @@ const PredictionSection = () => {
                 <span className="flex items-center gap-2"><CloudSun size={18} /> {prediction.weather}</span>
               </p>
               <p className="text-slate-200">{prediction.reason}</p>
-              <p className="text-sm text-slate-400">An estimate from visitor numbers for all of Sikkim in 2025 and 2026.</p>
+              <p className="text-sm text-slate-400">An estimate for all of Sikkim, based on reported visitor numbers.</p>
             </div>
           )}
         </div>

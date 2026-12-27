@@ -1,4 +1,3 @@
-import json
 from datetime import date
 
 import pytest
@@ -20,14 +19,14 @@ def test_every_spot_has_a_prediction_in_every_month(spot):
 
 
 def test_year_adds_up_and_average_month_is_one():
-    data = json.loads(sp.VISITORS_PATH.read_text(encoding="utf-8"))
-    assert sum(sp.full_year(data).values()) == pytest.approx(data["year_totals"]["2025"])
-    assert sum(sp.month_factors().values()) / 12 == pytest.approx(1, abs=0.001)
+    assert sum(sp.full_year().values()) == pytest.approx(sp.load_visitors()["total_2025"])
+    assert sorted(sp.month_factors()) == list(range(1, 13))
+    assert sum(sp.month_factors().values()) / 12 == pytest.approx(1)
 
 
 def test_2025_pattern_predicts_2026():
-    data = json.loads(sp.VISITORS_PATH.read_text(encoding="utf-8"))
-    first, second = sp.full_year(data), {int(m): v for m, v in data["visitors"]["2026"].items()}
+    first = sp.load_visitors()["2025"]
+    second = {m: v for m, v in sp.load_visitors()["2026"].items() if m in first}
     growth = sum(second.values()) / sum(first[m] for m in second)
     errors = [abs(first[m] * growth - v) / v for m, v in second.items()]
     print(f"average error {sum(errors) / len(errors):.1%}")
@@ -37,6 +36,7 @@ def test_2025_pattern_predicts_2026():
 def test_levels_follow_the_season_and_the_weekend():
     assert sp.crowd_level(date(2027, 5, 12)) == "High"  # peak season
     assert sp.crowd_level(date(2027, 7, 14)) == "Low"  # monsoon
+    assert sp.crowd_level(date(2027, 10, 6)) == "Medium"
     assert sp.crowd_level(date(2027, 1, 29)) == "Medium"  # Friday
     assert sp.crowd_level(date(2027, 1, 30)) == "High"  # Saturday
     assert sp.crowd_level(date(2027, 1, 26)) == "High"  # Republic Day, a Tuesday

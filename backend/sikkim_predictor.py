@@ -31,24 +31,44 @@ SEA_LEVEL_TEMP = {1: 20, 2: 23, 3: 28, 4: 33, 5: 35, 6: 34, 7: 32, 8: 31, 9: 31,
 MONSOON = range(6, 10)
 
 
-def full_year(data):
-    """{month: visitors} for 2025, with the unreported months sharing what is left of the total."""
-    reported = {int(month): count for month, count in data["visitors"]["2025"].items()}
-    missing = [month for month in range(1, 13) if month not in reported]
-    rest = (data["year_totals"]["2025"] - sum(reported.values())) / len(missing)
-    return {month: reported.get(month, rest) for month in range(1, 13)}
+def _by_month(table):
+    return {int(month): value for month, value in table.items()}
+
+
+@lru_cache
+def load_visitors():
+    """The data file, with months as numbers."""
+    data = json.loads(VISITORS_PATH.read_text(encoding="utf-8"))
+    return {
+        "2025": _by_month(data["visitors"]["2025"]), "2026": _by_month(data["visitors"]["2026"]),
+        "total_2025": data["year_totals"]["2025"], "monsoon": _by_month(data["monsoon_split_2007"]),
+        "long_term": _by_month(data["long_term_share"]), "notes": _by_month(data["notes"]),
+    }
+
+
+def full_year():
+    """{month: visitors} for 2025, with the unreported monsoon months sharing what is left of the total."""
+    data = load_visitors()
+    rest, weights = data["total_2025"] - sum(data["2025"].values()), data["monsoon"]
+    return data["2025"] | {month: rest * w / sum(weights.values()) for month, w in weights.items()}
 
 
 @lru_cache
 def month_factors():
-    """{month: visitors compared with an average month}, averaged over the years that have it."""
-    data = json.loads(VISITORS_PATH.read_text(encoding="utf-8"))
-    first = full_year(data)
+    """{month: visitors compared with an average month}, combining everything known about that month."""
+    data, first = load_visitors(), full_year()
     average = sum(first.values()) / 12
-    second = {int(month): count for month, count in data["visitors"]["2026"].items()}
-    growth = sum(second.values()) / sum(first[month] for month in second)  # more visitors overall
-    return {month: (first[month] + second[month] / growth) / 2 / average if month in second
-            else first[month] / average for month in first}
+    known = {month: [count / average] for month, count in first.items()}
+    # 2026 had more visitors overall, so scale it by the growth in months reported for both years
+    both = data["2025"].keys() & data["2026"].keys()
+    growth = sum(data["2026"][m] for m in both) / sum(data["2025"][m] for m in both)
+    for month, count in data["2026"].items():
+        known[month].append(count / growth / average)
+    for month, share in data["long_term"].items():
+        known[month].append(share * 12)
+    means = {month: sum(values) / len(values) for month, values in known.items()}
+    overall = sum(means.values()) / 12
+    return {month: mean / overall for month, mean in means.items()}
 
 
 def is_busy_day(day):
@@ -64,6 +84,8 @@ def explain(day):
     percent = round((month_factors()[day.month] - 1) * 100)
     text = (f"In {day.strftime('%B')}, Sikkim gets about {abs(percent)}% "
             f"{'more' if percent > 0 else 'fewer'} visitors than in an average month.")
+    if day.month in load_visitors()["notes"]:
+        text += " " + load_visitors()["notes"][day.month]
     return text + (" Weekends and holidays are usually busier." if is_busy_day(day) else "")
 
 

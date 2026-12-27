@@ -52,10 +52,10 @@ The questions were written by the same author as the passages, so expect lower s
 
 ## How the crowd predictor works
 
-It compares each month with an average month, using Sikkim's visitor numbers for 2025 and January to May 2026 as reported in the news (`backend/data/sikkim_visitors.json`, with sources). Weekends and holidays count as 15% busier.
+It compares each month with an average month, using Sikkim's visitor numbers for 2025 and January to June 2026 as reported in the news, and a state report for the months they leave out (`backend/data/sikkim_visitors.json`, with sources). Weekends and holidays count as 15% busier.
 
 - **Check:** the 2025 pattern, scaled for growth, predicts January to May 2026 with an average error of about 5%.
-- **Limits:** the numbers cover the whole state, so every open place gets the same level on a date. No daily numbers are published, so the 15% and the limits between Low, Medium and High are our own choices. June to September share one average.
+- **Limits:** the numbers cover the whole state, so every open place gets the same level on a date. No daily numbers are published, so the 15% and the limits between Low, Medium and High are our own choices. July to October are the least certain: July to September 2025 is split from a yearly total, and October mixes a year with damaged roads with an older long-term average.
 
 It used to be a machine learning model trained on `correct_2022.csv` to `correct_2025.csv`. That data looks generated: `python evals/check_crowd_data.py` shows that a model barely beats a constant guess (0.507 against 0.502), and that the place and month don't matter in it.
 
