@@ -1,21 +1,17 @@
-import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
+import heroImage from "@/assets/hero-main.jpg";
 import FeaturedStates from "@/components/FeaturedStates";
-import WhyTravelSection from "@/components/WhyTravelSection";
 import GallerySection from "@/components/GallerySection";
-import Footer from "@/components/Footer";
+import HeroSection from "@/components/HeroSection";
+import PageLayout from "@/components/PageLayout";
+import ToolsSection from "@/components/ToolsSection";
 
-const Index = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <HeroSection />
-      <FeaturedStates />
-      <WhyTravelSection />
-      <GallerySection />
-      <Footer />
-    </div>
-  );
-};
+const Index = () => (
+  <PageLayout image={heroImage}>
+    <HeroSection />
+    <FeaturedStates />
+    <ToolsSection />
+    <GallerySection />
+  </PageLayout>
+);
 
 export default Index;

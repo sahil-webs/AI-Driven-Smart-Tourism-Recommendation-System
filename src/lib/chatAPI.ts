@@ -2,6 +2,9 @@
 
 import { API_BASE_URL, type Source } from "@/lib/tripPlannerAPI";
 
+/** Dispatch this event on window to open the chat from anywhere on the site. */
+export const OPEN_CHAT_EVENT = "open-chat";
+
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;

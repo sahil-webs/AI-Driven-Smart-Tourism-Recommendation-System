@@ -3,7 +3,7 @@ import { Maximize2, Minimize2, RotateCcw, Send, SquarePen, Volume2, VolumeX, X }
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { MigoFace } from '@/components/MigoFace';
-import { sendChat, toSpeech, type ChatSource } from '@/lib/chatAPI';
+import { OPEN_CHAT_EVENT, sendChat, toSpeech, type ChatSource } from '@/lib/chatAPI';
 
 interface Message {
   id: string;
@@ -149,6 +149,11 @@ export const Chatbot: React.FC = () => {
     setIsOpen(true);
     setShowGreeting(false);
   };
+
+  useEffect(() => {
+    window.addEventListener(OPEN_CHAT_EVENT, openChat);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, openChat);
+  }, []);
 
   const closeChat = () => {
     stopSpeaking();

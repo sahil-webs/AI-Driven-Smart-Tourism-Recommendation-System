@@ -1,4 +1,5 @@
-import Navbar from "@/components/Navbar";
+import PageHero from "@/components/PageHero";
+import PageLayout from "@/components/PageLayout";
 import TripPlanResults from "@/components/TripPlanResults";
 import heroImage from "@/assets/hero-main.jpg";
 import { motion } from "framer-motion";
@@ -22,9 +23,6 @@ const localISODate = (date: Date) =>
     .map((part) => String(part).padStart(2, "0"))
     .join("-");
 
-const field =
-  "h-14 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-lg font-medium text-white outline-none transition-colors placeholder:text-slate-400 hover:border-white/40 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-300/40";
-const labelClass = "mb-2 block text-sm font-medium text-slate-200";
 const choice = "border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300";
 const chosen = "border-emerald-300 bg-emerald-400/20 text-white";
 const notChosen = "border-white/20 bg-white/5 text-slate-200 hover:border-white/40 hover:bg-white/10";
@@ -42,7 +40,7 @@ const Stepper = ({ id, label, value, max, onChange }: StepperProps) => {
   const button = "grid w-14 shrink-0 place-items-center text-slate-200 hover:bg-white/10 disabled:opacity-30";
   return (
     <div>
-      <label htmlFor={id} className={labelClass}>{label}</label>
+      <label htmlFor={id} className="field-label">{label}</label>
       <div className="flex h-14 overflow-hidden rounded-xl border border-white/20 bg-white/10 focus-within:border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-300/40">
         <button type="button" className={button} onClick={() => step(-1)} disabled={Number(value) <= 1} aria-label={`Decrease ${id}`}>
           <Minus size={18} />
@@ -113,33 +111,22 @@ const TripPlanner = () => {
   };
 
   return (
-    <div className="relative isolate min-h-screen bg-slate-950 text-white">
-      {/* The photo stays in place while the page scrolls over it */}
-      <div className="fixed inset-0 -z-10">
-        <img src={heroImage} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/60 to-emerald-950/80" />
-      </div>
-      <Navbar dark />
-
-      <section className="flex min-h-[80vh] flex-col items-center justify-center px-6 pb-16 pt-28 text-center">
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-          <h1 className="font-serif text-5xl font-bold leading-tight drop-shadow-lg md:text-7xl">
+    <PageLayout image={heroImage}>
+      <PageHero
+        title={
+          <>
             Plan your trip
             <br />
             <span className="text-emerald-300">through Sikkim</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/90 drop-shadow md:text-xl">
-            Day-by-day plans built around real road times, opening days, permits and your budget.
-          </p>
-          <button
-            onClick={scrollToForm}
-            className="group mt-8 inline-flex items-center gap-2 rounded-full bg-emerald-400 px-8 py-4 font-semibold text-slate-950 shadow-xl transition-colors hover:bg-emerald-300"
-          >
-            Start planning
-            <ArrowDown className="transition-transform group-hover:translate-y-1" size={18} />
-          </button>
-        </motion.div>
-      </section>
+          </>
+        }
+        text="Day-by-day plans built around real road times, opening days, permits and your budget."
+      >
+        <button onClick={scrollToForm} className="btn-primary group">
+          Start planning
+          <ArrowDown className="transition-transform group-hover:translate-y-1" size={18} />
+        </button>
+      </PageHero>
 
       <section ref={formRef} className="scroll-mt-24 px-4 pb-20 sm:px-6">
         <motion.form
@@ -149,20 +136,20 @@ const TripPlanner = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mx-auto max-w-4xl space-y-8 rounded-3xl border border-white/15 bg-slate-950/70 p-6 shadow-2xl backdrop-blur-xl md:p-10"
+          className="mx-auto max-w-4xl glass-card space-y-8 p-6 md:p-10"
         >
           <h2 className="font-serif text-3xl font-bold md:text-4xl">Tell us about your trip</h2>
 
           <div className="grid gap-6 md:grid-cols-3">
             <div>
-              <label htmlFor="start-date" className={labelClass}>Start date</label>
+              <label htmlFor="start-date" className="field-label">Start date</label>
               <input
                 id="start-date"
                 type="date"
                 min={localISODate(new Date())}
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className={`${field} [color-scheme:dark]`}
+                className="field [color-scheme:dark]"
               />
             </div>
             <Stepper id="days" label={`Days (up to ${MAX_DAYS})`} value={days} max={MAX_DAYS} onChange={setDays} />
@@ -170,7 +157,7 @@ const TripPlanner = () => {
           </div>
 
           <div>
-            <label htmlFor="budget" className={labelClass}>Total budget for the group</label>
+            <label htmlFor="budget" className="field-label">Total budget for the group</label>
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
               <div className="relative md:w-64">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-300">₹</span>
@@ -181,7 +168,7 @@ const TripPlanner = () => {
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   placeholder="40000"
-                  className={`${field} pl-9`}
+                  className="field pl-9"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -201,7 +188,7 @@ const TripPlanner = () => {
           </div>
 
           <fieldset>
-            <legend className={labelClass}>Travel style</legend>
+            <legend className="field-label">Travel style</legend>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {STYLES.map(({ value, label, hint, icon: Icon }) => (
                 <button
@@ -265,7 +252,7 @@ const TripPlanner = () => {
           />
         </section>
       )}
-    </div>
+    </PageLayout>
   );
 };
 
