@@ -7,6 +7,7 @@ from flask_cors import CORS
 
 from chatbot import ChatError, answer
 from knowledge import search
+from sikkim_predictor import predict_crowd
 from trip_planner import PlanError, plan_trip
 
 load_dotenv(Path(__file__).parents[1] / ".env")
@@ -50,12 +51,11 @@ def chat_route():
 @app.route("/predict", methods=["POST"])
 def predict():
     try:
-        # Loaded on first use: the model file is large and the trip planner doesn't need it
-        from sikkim_predictor import predict_crowd_2026
-
-        data = request.json
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Send a place and a date."}), 400
         destination = data.get("destination", "Gangtok")
-        date = data.get("date", "2026-05-15")
+        date = str(data.get("date", ""))
 
         # Altitude mapping
         altitudes = {
@@ -85,11 +85,10 @@ def predict():
 
         altitude = altitudes.get(destination, 2000)
 
-        result = predict_crowd_2026(
-            date,
-            model_spot,
-            float(altitude)
-        )
+        try:
+            result = predict_crowd(date, model_spot, float(altitude))
+        except ValueError:
+            return jsonify({"error": "Choose a valid travel date."}), 400
 
         crowd_level = result["crowd_level"]
         crowd_emoji = "🟢" if crowd_level == "Low" else "🟡" if crowd_level == "Medium" else "🔴"
@@ -109,9 +108,9 @@ def predict():
             "travel_tips": travel_tips
         })
 
-    except Exception as e:
-        print(f"Error: {e}")
-        return jsonify({"error": str(e)}), 500
+    except Exception:
+        app.logger.exception("Prediction failed")
+        return jsonify({"error": "Something went wrong. Please try again."}), 500
 
 
 if __name__ == "__main__":

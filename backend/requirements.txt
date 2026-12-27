@@ -1,7 +1,5 @@
 fastembed
 flask
 flask-cors
-pandas
 python-dotenv
 requests
-scikit-learn

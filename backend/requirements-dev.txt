@@ -1,1 +1,4 @@
+# For tests and for training the crowd model
+pandas
 pytest
+scikit-learn
