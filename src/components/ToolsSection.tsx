@@ -19,7 +19,7 @@ const ToolsSection = () => (
       <button onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))} className={card}>
         <MigoFace className="h-10 w-10" />
         <h3 className={title}>Ask Migo</h3>
-        <p className={text}>A yeti who answers questions about Sikkim and shows you where the facts come from.</p>
+        <p className={text}>A yeti who answers questions about Sikkim and Himachal and shows you where the facts come from.</p>
       </button>
       <Link to="/state/sikkim" className={card}>
         <Users size={40} className="text-emerald-300" />

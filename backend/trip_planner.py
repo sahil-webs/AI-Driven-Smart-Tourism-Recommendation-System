@@ -5,8 +5,8 @@ The planner searches for the best sequence of overnight bases and daily stops
 that respects opening hours, closed days, permits, driving limits and budget.
 `check_plan` then re-verifies the finished plan independently of the search.
 
-Trips start in Gangtok on the first morning and end there on the last day.
-Travel to and from Sikkim is not included.
+Trips start in the region's home town (Gangtok or Manali) on the first morning
+and end there on the last day. Travel to and from it is not included.
 """
 
 import heapq
@@ -20,7 +20,7 @@ from operator import itemgetter
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
-HOME = "gangtok"
+REGIONS = {"Sikkim": "sikkim", "Himachal Pradesh": "himachal"}  # name -> file in data/
 MAX_DAYS = 10
 MAX_MEMBERS = 20
 MAX_STOPS = 4
@@ -53,8 +53,8 @@ class PlanError(ValueError):
 # ---------------------------------------------------------------- data access
 
 @lru_cache
-def load_region(region="sikkim"):
-    data = json.loads((DATA_DIR / f"{region}.json").read_text(encoding="utf-8"))
+def load_region(region="Sikkim"):
+    data = json.loads((DATA_DIR / f"{REGIONS[region]}.json").read_text(encoding="utf-8"))
     graph = {}
     for road in data["roads"]:
         for a, b in ((road["a"], road["b"]), (road["b"], road["a"])):
@@ -102,9 +102,10 @@ def _whole_number(payload, key, default=None):
 def parse_request(payload):
     if not isinstance(payload, dict):
         raise PlanError("Send the trip details as a JSON object.")
-    if str(payload.get("destination", "")).strip().lower() != "sikkim":
-        raise PlanError("Only Sikkim is supported so far, because it is the only state "
-                        "with a reviewed place database.")
+    wanted = str(payload.get("destination", "")).strip().lower()
+    region = next((name for name in REGIONS if name.lower() == wanted), None)
+    if region is None:
+        raise PlanError(f"Choose one of these destinations: {', '.join(REGIONS)}.")
     days = _whole_number(payload, "days")
     if not 1 <= days <= MAX_DAYS:
         raise PlanError(f"Choose between 1 and {MAX_DAYS} days.")
@@ -128,7 +129,7 @@ def parse_request(payload):
     indian = payload.get("indian_citizens", True)
     if not isinstance(indian, bool):
         raise PlanError("'indian_citizens' must be true or false.")
-    return {"destination": "Sikkim", "days": days, "members": members, "budget": budget,
+    return {"destination": region, "days": days, "members": members, "budget": budget,
             "travel_style": style, "start_date": start, "indian_citizens": indian}
 
 
@@ -152,9 +153,15 @@ def day_end(style, on):
     return style["end"] - (60 if on.month in (11, 12, 1, 2) else 0)
 
 
-def base_reachable(data, base, day_no):
-    """A base inside a permit area can't be reached on day 1."""
-    return day_no > 1 or "permit" not in data["bases"][base]
+def base_open(data, base, on):
+    """Whether the road to a base is open in this month."""
+    return on.month not in data["bases"][base].get("closed_months", [])
+
+
+def base_reachable(data, base, day_no, on):
+    """A base inside a permit area can't be reached on day 1, and some need even more days first."""
+    record = data["bases"][base]
+    return base_open(data, base, on) and day_no >= record.get("earliest_day", 2 if "permit" in record else 1)
 
 
 def simulate_day(data, style, origin, stops, end, on):
@@ -191,10 +198,10 @@ def simulate_day(data, style, origin, stops, end, on):
 
 def day_kind(data, day):
     areas = {data["places"][v["key"]]["area"] for v in day["visits"]}
-    if "north" in areas or "lachung" in (day["origin"], day["end"]):
-        return "north"
-    if "east" in areas:
-        return "east"
+    areas |= {data["bases"][base].get("area") for base in (day["origin"], day["end"])}
+    for area in data["special_areas"]:  # these have their own vehicle prices
+        if area in areas:
+            return area
     return "transfer" if day["origin"] != day["end"] else "local"
 
 
@@ -243,12 +250,12 @@ _options_cache = {}
 
 def day_options(data, req, style, origin, end, on, day_no):
     """Every feasible set of stops between two bases, best first."""
-    if not base_reachable(data, end, day_no):
+    if not base_reachable(data, end, day_no, on) or not base_open(data, origin, on):
         return []
     allowed = tuple(k for k, p in data["places"].items()
                     if not closed_reason(p, on, day_no, req["indian_citizens"]))
     # Most days of a trip have the same open places and daylight, so the result is reused
-    key = (req["travel_style"], origin, end, allowed, day_end(style, on))
+    key = (req["destination"], req["travel_style"], origin, end, allowed, day_end(style, on))
     if key not in _options_cache:
         if len(_options_cache) >= MAX_CACHED_OPTIONS:
             _options_cache.clear()
@@ -285,10 +292,11 @@ def search(data, req, options, tier, thrift, memo):
 
     `memo` is shared by the searches for one trip, because they compare many of the same days.
     """
-    states = [(0.0, 0.0, HOME, frozenset(), ())]  # rank, cost, base, visited, days
+    home = data["home"]
+    states = [(0.0, 0.0, home, frozenset(), ())]  # rank, cost, base, visited, days
     for index in range(req["days"]):
         last, on = index == req["days"] - 1, req["start_date"] + timedelta(days=index)
-        ends = [HOME] if last else list(data["bases"])
+        ends = [home] if last else list(data["bases"])
         grown = []
         for state in states:
             rank, cost, base, visited, _ = state
@@ -327,11 +335,11 @@ def choose_plan(data, req, style):
     Comfort levels are compared with each other, so a cheaper room with full days
     can win over a nicer room with nothing to do.
     """
-    options = {}
+    options, home = {}, data["home"]
     for index in range(req["days"]):
         on = req["start_date"] + timedelta(days=index)
-        origins = [HOME] if index == 0 else data["bases"]
-        ends = [HOME] if index == req["days"] - 1 else data["bases"]
+        origins = [home] if index == 0 else data["bases"]
+        ends = [home] if index == req["days"] - 1 else data["bases"]
         for origin in origins:
             for end in ends:
                 options[index, origin, end] = day_options(data, req, style, origin, end, on, index + 1)
@@ -355,11 +363,11 @@ def choose_plan(data, req, style):
 
 def plan_trip(payload):
     req = parse_request(payload)
-    data = load_region()
+    data = load_region(req["destination"])
     style = STYLES[req["travel_style"]]
     tier, days = choose_plan(data, req, style)
     fee = req["members"] * data["costs"]["tourist_fee_per_person"]["amount"]
-    totals, out_days, used_sources = {"entry_and_permits": [fee, fee]}, [], {"tourist_fee"}
+    totals, out_days, used_sources = {"entry_and_permits": [fee, fee]}, [], set(data["costs"]["tourist_fee_per_person"].get("sources", []))
 
     for index, day in enumerate(days):
         on, last = req["start_date"] + timedelta(days=index), index == len(days) - 1
@@ -405,6 +413,7 @@ def plan_trip(payload):
     visited = {s["id"] for d in out_days for s in d["stops"]}
     result = {
         "request": {**req, "start_date": req["start_date"].isoformat()},
+        "start_town": data["bases"][data["home"]]["name"],
         "days": out_days,
         "totals": {"places": len(visited), "drive_km": sum(d["drive_km"] for d in out_days),
                    "drive_minutes": sum(d["drive_minutes"] for d in out_days)},
@@ -414,7 +423,7 @@ def plan_trip(payload):
                    "breakdown": {k: {"low": v[0], "high": v[1]} for k, v in totals.items()}},
         "warnings": _warnings(data, req, days, tier, style, status, expected),
         "permits": [data["permits"][p] for p in sorted(_permits_needed(data, days))],
-        "excluded": _excluded(data, req, visited),
+        "excluded": _excluded(data, req, style, visited),
         "sources": [data["sources"][s] for s in sorted(used_sources)],
         "data_reviewed": data["last_reviewed"],
     }
@@ -448,6 +457,11 @@ def _warnings(data, req, days, tier, style, status, expected):
         out.append("This plan goes above 3,500 m. Go slowly and ask a doctor first if you travel "
                    "with small children, older people or anyone with heart or lung problems.")
     months = {(req["start_date"] + timedelta(days=i)).month for i in range(req["days"])}
+    # Things to know about one place or base, such as its altitude
+    used = visits + [data["bases"][base] for base in dict.fromkeys(d["end"] for d in days)]
+    out += [record["note"] for record in used if "note" in record]
+    if not req["indian_citizens"]:
+        out += [record["foreign_note"] for record in used if "foreign_note" in record]
     if months & {6, 7, 8, 9}:
         out.append("Monsoon season: landslides often block roads. Keep a spare day.")
     if months & {12, 1, 2, 3} and any(p.get("permit") for p in visits):
@@ -457,8 +471,19 @@ def _warnings(data, req, days, tier, style, status, expected):
     return out
 
 
-def _excluded(data, req, visited):
+def _too_far_areas(data, style):
+    """{area: hours} for areas whose only base is too long a drive away for this travel style."""
+    out = {}
+    for key, base in data["bases"].items():
+        nearest = min(data["drives"][other][key][0] for other in data["bases"] if other != key)
+        if "area" in base and nearest > style["max_drive"]:
+            out[base["area"]] = nearest / 60
+    return out
+
+
+def _excluded(data, req, style, visited):
     """Places that were ruled out for the whole trip, with the reason."""
+    too_far = _too_far_areas(data, style)
     out = [{"name": n["name"], "reason": n["reason"]} for n in data["not_offered"]]
     for key, place in data["places"].items():
         if key in visited:
@@ -467,6 +492,9 @@ def _excluded(data, req, visited):
                                  req["indian_citizens"]) for i in range(req["days"])]
         if all(reasons):
             out.append({"name": place["name"], "reason": reasons[-1][0].upper() + reasons[-1][1:] + "."})
+        elif place["area"] in too_far:
+            out.append({"name": place["name"], "reason": f"Needs a day of about {too_far[place['area']]:.0f} hours "
+                                                         "on the road. Choose the adventure style to include it."})
     return out
 
 
@@ -474,11 +502,11 @@ def _excluded(data, req, visited):
 
 def check_plan(plan, data=None):
     """Re-check a finished plan against the data. Returns a list of problems."""
-    data = data or load_region()
     req, problems, seen = plan["request"], [], set()
+    data = data or load_region(req["destination"])
     style = STYLES[req["travel_style"]]
     keys = {b["name"]: k for k, b in data["bases"].items()}
-    here = HOME
+    here = data["home"]
     if len(plan["days"]) != req["days"]:
         problems.append("wrong number of days")
     for day in plan["days"]:
@@ -503,8 +531,8 @@ def check_plan(plan, data=None):
             seen.add(stop["id"])
             now, here = leave, stop["id"]
         end = keys[day["end_base"]]
-        if not base_reachable(data, end, day["day"]):
-            problems.append(f"{label}: no time to arrange the permit for {day['end_base']}")
+        if not base_reachable(data, end, day["day"], on):
+            problems.append(f"{label}: {day['end_base']} can't be reached yet, or its road is closed")
         minutes, dist, _ = (0, 0, False) if end == here else data["drives"][here][end]
         km, driving, now, here = km + dist, driving + minutes, now + minutes, end
         if (km, driving) != (day["drive_km"], day["drive_minutes"]):
@@ -514,8 +542,8 @@ def check_plan(plan, data=None):
         latest = day_end(style, on)
         if now > latest or (day["finish"] and not now <= to_minutes(day["finish"]) <= latest):
             problems.append(f"{label}: finishes too late")
-    if here != HOME:
-        problems.append("trip does not end in Gangtok")
+    if here != data["home"]:
+        problems.append(f"trip does not end in {plan['start_town']}")
     if plan["totals"]["drive_km"] != sum(d["drive_km"] for d in plan["days"]):
         problems.append("total distance is wrong")
     over = plan["budget"]["expected"] > req["budget"]

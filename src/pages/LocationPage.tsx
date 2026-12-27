@@ -39,9 +39,7 @@ const LocationPage = () => {
   return (
     <PageLayout image={locationImages[location.id]}>
       <PageHero title={location.name} text={location.description}>
-        {state.id === "sikkim" && (
-          <Link to="/planner" className="btn-primary">Plan a trip</Link>
-        )}
+        <Link to={`/planner?state=${state.id}`} className="btn-primary">Plan a trip</Link>
         <Link to={`/state/${state.id}`} className="btn-glass">
           <ArrowLeft size={18} /> All of {state.name}
         </Link>

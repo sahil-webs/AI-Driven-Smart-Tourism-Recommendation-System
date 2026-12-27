@@ -2,6 +2,12 @@
 
 export type TravelStyle = "budget" | "family" | "adventure" | "honeymoon";
 
+/** The states the planner has data for, with their ids in destinations.ts. */
+export const DESTINATIONS = [
+  { id: "sikkim", name: "Sikkim", startTown: "Gangtok" },
+  { id: "himachal-pradesh", name: "Himachal Pradesh", startTown: "Manali" },
+];
+
 export interface TripRequest {
   destination: string;
   days: number;
@@ -62,6 +68,8 @@ export interface TripDay {
 
 export interface TripPlan {
   request: TripRequest;
+  /** Where the trip starts and ends */
+  start_town: string;
   days: TripDay[];
   totals: { places: number; drive_km: number; drive_minutes: number };
   budget: CostRange & {
@@ -132,7 +140,7 @@ export function planToCSV(plan: TripPlan): string {
 
 export function planToText(plan: TripPlan): string {
   const lines = [
-    `My ${plan.days.length}-day Sikkim plan`,
+    `My ${plan.days.length}-day ${plan.request.destination} plan`,
     `${plan.totals.places} places, about ${plan.totals.drive_km} km by road`,
     `Expected cost: ${formatRange(plan.budget)}`,
   ];

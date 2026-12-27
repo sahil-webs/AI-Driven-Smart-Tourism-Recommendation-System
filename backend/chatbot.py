@@ -16,7 +16,7 @@ from datetime import date
 import requests
 
 from knowledge import search
-from trip_planner import MAX_DAYS, STYLES, PlanError, plan_trip
+from trip_planner import MAX_DAYS, REGIONS, STYLES, PlanError, plan_trip
 
 log = logging.getLogger(__name__)
 
@@ -36,15 +36,15 @@ RETRY_SECONDS = 2
 TIMEOUT_SECONDS = 30
 UNKNOWN = "I don't know"
 
-SYSTEM_PROMPT = """You are Migo, a friendly yeti and travel assistant for Sikkim, India. Today is {today}.
+SYSTEM_PROMPT = """You are Migo, a friendly yeti and travel assistant for two Indian states, Sikkim and Himachal Pradesh. Today is {today}.
 
 Rules:
 - Use only facts from the numbered passages and tool results. Never add places, prices, times or rules from memory.
 - After each fact from a passage, cite its number, like [2]. Cite only numbers you were given.
 - If the passages don't answer the question, search once more with different words. If that fails too, start your reply with "{unknown}" and say in one sentence what you can help with. Don't guess.
-- You only cover Sikkim. For other places, start with "{unknown}" and say so.
+- You only cover Sikkim and Himachal Pradesh. Don't mix them up: check which state a passage is about. For other places, start with "{unknown}" and say so.
 - If a passage says a value is an estimate, say so.
-- To plan a trip you need days, total budget, number of people and start date. Ask for whatever is missing in one short question, then call plan_trip. Never write an itinerary yourself. If plan_trip returns an error, explain it.
+- To plan a trip you need the state, days, total budget, number of people and start date. Ask for whatever is missing in one short question, then call plan_trip. Never write an itinerary yourself. If plan_trip returns an error, explain it.
 - When you show a plan, list each day with its stops and times, then the expected cost and the important warnings.
 - For health questions, share the passage and tell the person to ask a doctor.
 - Reply in the user's language, in short, simple sentences. Use a list only when it helps.
@@ -53,14 +53,15 @@ Rules:
 TOOLS = [
     {"type": "function", "function": {
         "name": "search_knowledge",
-        "description": "Search the Sikkim knowledge base: places, hours, fees, permits, roads, seasons, safety, costs.",
+        "description": "Search the Sikkim and Himachal Pradesh knowledge base: places, hours, fees, permits, roads, seasons, safety, costs.",
         "parameters": {"type": "object", "required": ["query"], "properties": {
             "query": {"type": "string", "description": "What to look for, in English, with full place names"}}}}},
     {"type": "function", "function": {
         "name": "plan_trip",
-        "description": "Build a checked day-by-day Sikkim plan. Call only when the user has given days, budget, "
-                       "members and start date.",
-        "parameters": {"type": "object", "required": ["days", "budget", "members", "start_date"], "properties": {
+        "description": "Build a checked day-by-day plan for one state. Call only when the user has given the state or a "
+                       "place in it, days, budget, members and start date.",
+        "parameters": {"type": "object", "required": ["destination", "days", "budget", "members", "start_date"], "properties": {
+            "destination": {"type": "string", "enum": list(REGIONS)},
             "days": {"type": "integer", "minimum": 1, "maximum": MAX_DAYS},
             "budget": {"type": "integer", "description": "Total for the whole group, in rupees"},
             "members": {"type": "integer", "minimum": 1},
@@ -184,7 +185,7 @@ class Conversation:
             return self.lookup(str(arguments.get("query", ""))[:300])
         if name == "plan_trip":
             try:
-                return json.dumps(summarise_plan(plan_trip({**arguments, "destination": "Sikkim"})))
+                return json.dumps(summarise_plan(plan_trip(arguments)))
             except PlanError as error:
                 return f"Error: {error}"
         return f"Error: there is no tool called {name}."
@@ -195,11 +196,12 @@ def summarise_plan(plan):
     return {
         "days": [{
             "day": d["day"], "date": d["date"], "stops": [f"{s['arrive']}-{s['leave']} {s['name']}" for s in d["stops"]],
-            "driving_minutes": d["drive_minutes"], "overnight": d["overnight"] or "trip ends in Gangtok",
+            "driving_minutes": d["drive_minutes"], "overnight": d["overnight"] or f"trip ends in {plan['start_town']}",
         } for d in plan["days"]],
         "cost_rupees": {k: plan["budget"][k] for k in ("low", "expected", "high", "status", "comfort_level")},
         "warnings": plan["warnings"], "permits": plan["permits"], "left_out": plan["excluded"],
-        "note": "Starts and ends in Gangtok. Travel to Sikkim is not included. Full details are on the Plan Trip page.",
+        "note": f"Starts and ends in {plan['start_town']}. Travel to and from there is not included. "
+                "Full details are on the Plan Trip page.",
     }
 
 

@@ -15,9 +15,7 @@ const StatePage = () => {
   return (
     <PageLayout image={stateImages[state.id]}>
       <PageHero title={state.name} text={state.description}>
-        {state.id === "sikkim" && (
-          <Link to="/planner" className="btn-primary">Plan a trip</Link>
-        )}
+        <Link to={`/planner?state=${state.id}`} className="btn-primary">Plan a trip</Link>
         <button
           onClick={() => document.getElementById("crowds")?.scrollIntoView({ behavior: "smooth" })}
           className="btn-glass"
@@ -43,7 +41,7 @@ const StatePage = () => {
       </section>
 
       {/* The key resets the form when moving from one state to the other */}
-      {state.name === "Sikkim" && <PredictionSection />}
+      <PredictionSection key={state.id} stateId={state.id} />
     </PageLayout>
   );
 };

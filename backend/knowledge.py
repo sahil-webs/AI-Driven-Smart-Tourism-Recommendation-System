@@ -1,7 +1,8 @@
 """Knowledge base and hybrid search for the chatbot.
 
 Passages come from the same reviewed data as the trip planner
-(data/sikkim.json) plus general travel facts (data/sikkim_guide.json).
+(data/sikkim.json, data/himachal.json) plus general travel facts for each
+region (data/*_guide.json).
 Search combines BM25 (exact words, place names) with embeddings (meaning)
 using reciprocal rank fusion. Without fastembed it falls back to BM25 alone.
 """
@@ -14,7 +15,7 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from trip_planner import DATA_DIR, load_region
+from trip_planner import DATA_DIR, REGIONS, load_region
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ RRF_K = 60
 STOPWORDS = set(
     "a an and any are as at be been by can could do does did for from get go going had has have how i if in "
     "is it its me my need of on or our please should so tell that the there this to us was we what when "
-    "where which who will with would you your about much many sikkim".split())
+    "where which who will with would you your about much many".split())
 
 # Other names travellers use for places in the data
 ALIASES = {
@@ -34,6 +35,10 @@ ALIASES = {
     "skywalk": "glass bridge, Chenrezig, Avalokiteshvara", "samdruptse": "Guru Rinpoche, Guru Padmasambhava",
     "ban_jhakri": "Banjhakri waterfall", "kanchenjunga_falls": "Kangchenjunga waterfall",
     "rabdentse": "old capital, palace", "yuksom": "Yuksam, first capital, Goecha La trek start",
+    "sissu": "Lahaul, tunnel", "hadimba": "Hidimba Devi, Dhungri", "jogini": "Jogini Falls, trek",
+    "manikaran": "gurudwara, Parvati Valley, kund", "dalai_lama_temple": "Tsuglagkhang, McLeod Ganj, monastery",
+    "bhagsu": "Bhagsu falls", "key": "Ki Gompa, Kye", "chandratal": "Chandra Taal, moon lake",
+    "hikkim": "highest post office", "billing": "paragliding, Bir Billing", "tosh": "Parvati Valley",
     "khecheopalri": "wishing lake", "mg_marg": "Mahatma Gandhi Marg, shopping, market",
 }
 
@@ -59,7 +64,7 @@ def _place_passages(data):
         text.append(f"About {km} km and {minutes} minutes by road from {base}. "
                     f"Allow {place['visit_min']} minutes for a visit.")
         yield {"id": f"place_{key}", "title": place["name"], "text": " ".join(text),
-               "aliases": ALIASES.get(key, ""), "sources": [data["sources"][s] for s in place["sources"]]}
+               "aliases": f"{ALIASES.get(key, '')} {data['region']}".strip(), "sources": [data["sources"][s] for s in place["sources"]]}
 
 
 def _road_passages(data):
@@ -68,17 +73,19 @@ def _road_passages(data):
             a, b = data["bases"][road["a"]]["name"], data["bases"][road["b"]]["name"]
             yield {"id": f"road_{road['a']}_{road['b']}", "title": f"{a} to {b} by road",
                    "text": f"{a} to {b} is about {road['km']} km and takes about {road['min'] / 60:.1f} hours by "
-                           "road. Mountain roads are slow, so map apps often show a time that is too short.",
-                   "aliases": "distance drive travel time", "sources": [data["sources"][s] for s in road["sources"]]}
+                           f"road{' (our estimate)' if road['basis'] == 'estimate' else ''}. Mountain roads are slow, so map apps often show a time that is too short.",
+                   "aliases": f"distance drive travel time {data['region']}", "sources": [data["sources"][s] for s in road.get("sources", [])]}
 
 
 @lru_cache
 def load_passages():
-    data = load_region()
-    guide = json.loads((DATA_DIR / "sikkim_guide.json").read_text(encoding="utf-8"))
-    passages = [*_place_passages(data), *_road_passages(data)]
-    passages += [{"aliases": "", **p, "sources": [guide["sources"][s] for s in p["sources"]]}
-                 for p in guide["passages"]]
+    passages = []
+    for region, file in REGIONS.items():
+        data = load_region(region)
+        guide = json.loads((DATA_DIR / f"{file}_guide.json").read_text(encoding="utf-8"))
+        passages += [*_place_passages(data), *_road_passages(data)]
+        passages += [{"aliases": region, **p, "sources": [guide["sources"][s] for s in p["sources"]]}
+                     for p in guide["passages"]]
     return passages
 
 

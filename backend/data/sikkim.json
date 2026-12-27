@@ -1,5 +1,7 @@
 {
   "region": "Sikkim",
+  "home": "gangtok",
+  "special_areas": ["north", "east"],
   "last_reviewed": "2026-12-25",
   "policy": "Where sources disagree we keep the safer value: later opening, earlier closing, higher fee, longer drive. Every value is either 'published' (see its sources) or 'estimate' (our own figure, still to be confirmed). Coordinates were checked against OpenStreetMap and road distances against OSRM on 2026-12-25; Kanchenjunga Falls had no match, so its position is approximate. A road's 'basis' describes its driving time. OSRM's own times are not used: they run 2-3 times too fast for these mountain roads (Gangtok to Lachung: 2 h, against a published 5-6 h).",
   "sources": {
@@ -32,7 +34,7 @@
   },
   "bases": {
     "gangtok": {"name": "Gangtok", "lat": 27.331, "lng": 88.614},
-    "lachung": {"name": "Lachung", "lat": 27.689, "lng": 88.743, "permit": "north"},
+    "lachung": {"name": "Lachung", "lat": 27.689, "lng": 88.743, "permit": "north", "area": "north"},
     "ravangla": {"name": "Ravangla", "lat": 27.307, "lng": 88.364},
     "namchi": {"name": "Namchi", "lat": 27.167, "lng": 88.364},
     "pelling": {"name": "Pelling", "lat": 27.301, "lng": 88.234}

@@ -1,11 +1,17 @@
 {
   "about": "Domestic visitors to Sikkim by month, from the state tourism department as reported in the news. June to September 2025 is what is left of the yearly total, split like 2007 in the chart on page 54 of the state plan (read by eye).",
-  "visitors": {
-    "2025": {"1": 192973, "2": 87377, "3": 177200, "4": 172111, "5": 213570, "10": 77522, "11": 177577, "12": 239701},
-    "2026": {"1": 220717, "2": 108418, "3": 218964, "4": 232748, "5": 249516, "6": 204000}
-  },
-  "year_totals": {"2025": 1635650},
-  "monsoon_split_2007": {"6": 24000, "7": 14000, "8": 15500, "9": 18000},
+  "years": [
+    {
+      "year": 2025,
+      "visitors": {"1": 192973, "2": 87377, "3": 177200, "4": 172111, "5": 213570, "10": 77522, "11": 177577, "12": 239701},
+      "total": 1635650,
+      "split_rest": {"6": 24000, "7": 14000, "8": 15500, "9": 18000}
+    },
+    {
+      "year": 2026,
+      "visitors": {"1": 220717, "2": 108418, "3": 218964, "4": 232748, "5": 249516, "6": 204000}
+    }
+  ],
   "long_term_share": {"10": 0.1006},
   "notes": {"10": "It is usually a popular month, but damaged roads kept visitors away in 2025, so this is less certain."},
   "sources": {

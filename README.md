@@ -1,4 +1,4 @@
-# Smart Tourism Planner for Sikkim
+# Smart Tourism Planner for Sikkim and Himachal Pradesh
 
 ## Run it locally
 
@@ -23,39 +23,44 @@ The chatbot needs an API key from [Google Gemini](https://aistudio.google.com/ap
 
 ## How the trip planner works
 
-`POST /plan-trip` builds a day-by-day Sikkim plan. No place, price or opening time is made up by an LLM:
+`POST /plan-trip` builds a day-by-day plan for Sikkim (from Gangtok) or Himachal Pradesh (from Manali). No place, price or opening time is made up by an LLM:
 
-1. **Data:** `backend/data/sikkim.json` holds places, hours, fees, permits, roads and prices. Each value is marked `published` (with sources) or `estimate`.
+1. **Data:** `backend/data/sikkim.json` and `himachal.json` hold places, hours, fees, permits, roads and prices. Each value is marked `published` (with sources) or `estimate`.
 2. **Search:** `backend/trip_planner.py` finds feasible stops for each day, then uses beam search to choose overnight bases and stops that suit the travel style and budget.
 3. **Check:** `check_plan` re-verifies the finished plan (hours, closed days, permits, driving limits, totals). A plan that fails is never returned.
+
+To add a state, write the same two data files for it (`<state>.json` and `<state>_guide.json`) and add it to `REGIONS` in `trip_planner.py` and `DESTINATIONS` in `src/lib/tripPlannerAPI.ts`.
+
+Himachal's "published" values were read from search summaries of the linked pages, not from the pages themselves. Many of its driving times, hours and prices are our own estimates.
 
 ## How the chatbot works
 
 `POST /chat` answers questions with retrieval-augmented generation (RAG) and tool calling:
 
-1. **Knowledge base:** `backend/knowledge.py` turns the planner's data and `backend/data/sikkim_guide.json` into short passages with sources.
+1. **Knowledge base:** `backend/knowledge.py` turns the planner's data and the `backend/data/*_guide.json` files into short passages with sources.
 2. **Search:** BM25 keyword search and MiniLM embeddings, merged with reciprocal rank fusion.
 3. **Answer:** `backend/chatbot.py` gives the LLM the best passages. It can search again or call the trip planner.
 4. **Sources:** the backend turns the passage numbers the LLM cites into links and drops numbers that don't exist. The prompt tells it to say "I don't know" when the passages don't answer the question.
 
 ### Search results
 
-`python evals/evaluate.py` on 52 questions and 50 passages:
+`python evals/evaluate.py` on 78 questions and 102 passages:
 
 | Search | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| Keyword | 0.87 | 0.94 | 0.98 | 0.91 |
-| Vector | 0.92 | 1.00 | 1.00 | 0.96 |
-| Hybrid | 0.94 | 0.98 | 1.00 | 0.96 |
+| Keyword | 0.85 | 0.96 | 0.99 | 0.90 |
+| Vector | 0.86 | 0.97 | 1.00 | 0.92 |
+| Hybrid | 0.91 | 0.99 | 1.00 | 0.95 |
 
 The questions were written by the same author as the passages, so expect lower scores on real users' questions. `python evals/evaluate.py --answers` scores the LLM's answers too.
 
 ## How the crowd predictor works
 
-It compares each month with an average month, using Sikkim's visitor numbers for 2025 and January to June 2026 as reported in the news, and a state report for the months they leave out (`backend/data/sikkim_visitors.json`, with sources). Weekends and holidays count as 15% busier.
+It compares each month with an average month, using visitor numbers for 2025 and 2026 as reported in the news (`backend/data/*_visitors.json`, with sources). Sikkim also uses a state report for the months the news leaves out. Weekends and holidays count as 15% busier.
 
-- **Check:** the 2025 pattern, scaled for growth, predicts January to May 2026 with an average error of about 5%.
-- **Limits:** the numbers cover the whole state, so every open place gets the same level on a date. No daily numbers are published, so the 15% and the limits between Low, Medium and High are our own choices. July to October are the least certain: July to September 2025 is split from a yearly total, and October mixes a year with damaged roads with an older long-term average.
+- **Check:** the 2025 pattern, scaled for growth, predicts the months reported for 2026 with an average error of about 5% in both areas. For Kullu this leaves out July.
+- **Himachal Pradesh:** only Kullu district (Manali, Solang, Naggar, Rohtang and Kasol). July to September 2025 is left out because floods kept visitors away. February, March and August to December are partly worked out from totals. We found no complete monthly numbers for Kangra (Dharamshala), Spiti or Shimla. The tourism department publishes a table for every district, but its site refused our downloads.
+- **Limits:** the numbers cover a whole state or district, so every open place gets the same level on a date. No daily numbers are published, so the 15% and the limits between Low, Medium and High are our own choices. For Sikkim, July to October are the least certain: July to September 2025 is split from a yearly total, and October mixes a year with damaged roads with an older long-term average.
 
 It used to be a machine learning model trained on `correct_2022.csv` to `correct_2025.csv`. That data looks generated: `python evals/check_crowd_data.py` shows that a model barely beats a constant guess (0.507 against 0.502), and that the place and month don't matter in it.
 

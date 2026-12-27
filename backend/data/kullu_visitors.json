@@ -1,0 +1,31 @@
+{
+  "about": "Domestic visitors to Kullu district (Manali, Solang, Naggar, Rohtang, Kasol) by month, from the tourism department as reported in the news. The nine months of 2025 add up exactly to the reported nine-month total. Months that were not reported share what is left of the total equally.",
+  "years": [
+    {
+      "year": 2025,
+      "visitors": {"1": 285266, "2": 237272, "3": 265388, "4": 317840, "5": 337181, "6": 492533, "7": 72670, "8": 28196, "9": 12238},
+      "total": 2744723,
+      "split_rest": {"10": 1, "11": 1, "12": 1},
+      "unusual_months": [7, 8, 9]
+    },
+    {
+      "year": 2026,
+      "visitors": {"1": 292356, "4": 302118, "5": 385425, "6": 502362, "7": 283725},
+      "total": 2890628,
+      "split_rest": {"8": 1, "9": 1, "10": 1},
+      "from_other_year": [2, 3]
+    }
+  ],
+  "notes": {
+    "7": "In 2025 floods and landslides kept most visitors away, so check the roads first.",
+    "8": "In 2025 floods and landslides kept most visitors away, so check the roads first.",
+    "9": "In 2025 floods and landslides kept most visitors away, so check the roads first.",
+    "10": "No exact number is published for this month, so this is less certain.",
+    "11": "No exact number is published for this month, so this is less certain.",
+    "12": "No exact number is published for this month, so this is less certain. Expect more people around Christmas and New Year."
+  },
+  "sources": {
+    "2025, January to September": "https://www.tribuneindia.com/news/himachal/kullu-manali-bounces-back-winter-hope-dawns-after-tough-monsoon/",
+    "2026, some months and the total for January to October. Also the 2025 total (27,52,646, less 7,923 foreign visitors up to September)": "https://www.tribuneindia.com/news/himachal/kullu-tourist-footfall-crosses-29-lakh-in-10-months/"
+  }
+}

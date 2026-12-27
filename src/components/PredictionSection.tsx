@@ -9,12 +9,22 @@ interface PredictionData {
   weather: string;
   avg_temp: number;
   reason: string;
+  area: string;
 }
 
-const SIKKIM_SPOTS = [
-  "Gangtok", "Tsomgo Lake", "Nathula Pass", "Pelling", "Yuksom", "Ravangla",
-  "Namchi", "Lachung", "Lachen", "Rumtek Monastery", "Zuluk",
-];
+/** The backend knows the same places: SPOTS in crowd_predictor.py. */
+const SPOTS: Record<string, string[]> = {
+  sikkim: [
+    "Gangtok", "Tsomgo Lake", "Nathula Pass", "Pelling", "Yuksom", "Ravangla",
+    "Namchi", "Lachung", "Lachen", "Rumtek Monastery", "Zuluk",
+  ],
+  "himachal-pradesh": ["Manali", "Solang Valley", "Rohtang Pass", "Naggar Castle", "Kasol"],
+};
+
+/** Places people will look for, and why they are missing */
+const MISSING: Record<string, string> = {
+  "himachal-pradesh": "Only places near Manali and Kasol are here. We found no complete monthly numbers for Dharamshala, Spiti or Shimla.",
+};
 
 const LEVELS: Record<string, { bars: number; bar: string; text: string }> = {
   Low: { bars: 1, bar: "bg-emerald-400", text: "text-emerald-300" },
@@ -22,8 +32,9 @@ const LEVELS: Record<string, { bars: number; bar: string; text: string }> = {
   High: { bars: 3, bar: "bg-red-400", text: "text-red-300" },
 };
 
-const PredictionSection = () => {
-  const [spot, setSpot] = useState(SIKKIM_SPOTS[0]);
+const PredictionSection = ({ stateId }: { stateId: string }) => {
+  const spots = SPOTS[stateId];
+  const [spot, setSpot] = useState(spots[0]);
   const [travelDate, setTravelDate] = useState("");
   const [prediction, setPrediction] = useState<PredictionData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -65,8 +76,9 @@ const PredictionSection = () => {
           <div>
             <label htmlFor="crowd-place" className="field-label">Place</label>
             <select id="crowd-place" value={spot} onChange={(e) => setSpot(e.target.value)} className="field">
-              {SIKKIM_SPOTS.map((name) => <option key={name} className="bg-slate-900">{name}</option>)}
+              {spots.map((name) => <option key={name} className="bg-slate-900">{name}</option>)}
             </select>
+            {MISSING[stateId] && <p className="mt-2 text-sm text-slate-400">{MISSING[stateId]}</p>}
           </div>
           <div>
             <label htmlFor="crowd-date" className="field-label">Travel date</label>
@@ -108,7 +120,7 @@ const PredictionSection = () => {
                 <span className="flex items-center gap-2"><CloudSun size={18} /> {prediction.weather}</span>
               </p>
               <p className="text-slate-200">{prediction.reason}</p>
-              <p className="text-sm text-slate-400">An estimate for all of Sikkim, based on reported visitor numbers.</p>
+              <p className="text-sm text-slate-400">An estimate for all of {prediction.area}, based on reported visitor numbers.</p>
             </div>
           )}
         </div>

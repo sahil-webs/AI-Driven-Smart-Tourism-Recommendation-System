@@ -26,18 +26,23 @@ def visited(plan):
 
 # ---- data
 
-def test_every_reference_in_the_data_exists():
-    data = tp.load_region()
+@pytest.mark.parametrize("region", tp.REGIONS)
+def test_every_reference_in_the_data_exists(region):
+    data = tp.load_region(region)
     nodes = set(data["places"]) | set(data["bases"])
     assert {r[side] for r in data["roads"] for side in "ab"} == nodes
     for record in [*data["places"].values(), *data["roads"], *data["not_offered"]]:
         assert set(record.get("sources", [])) <= set(data["sources"])
     for place in data["places"].values():
         assert place.get("permit") in {None, *data["permits"]}
+    assert data["home"] in data["bases"]
+    # Every kind of day has vehicle prices
+    assert {"local", "transfer", *data["special_areas"]} <= set(data["costs"]["private_vehicle_day"])
 
 
-def test_published_values_have_a_source():
-    data = tp.load_region()
+@pytest.mark.parametrize("region", tp.REGIONS)
+def test_published_values_have_a_source(region):
+    data = tp.load_region(region)
     priced = [v for group in data["costs"].values() for v in ([group] if "basis" in group else group.values())]
     for record in [*data["roads"], *priced]:
         assert record["basis"] == "estimate" or record["sources"]
@@ -51,8 +56,9 @@ def test_published_values_have_a_source():
 @pytest.mark.parametrize("style", tp.STYLES)
 @pytest.mark.parametrize("month", [1, 4, 7, 10])
 @pytest.mark.parametrize("days", [1, 2, 4, 6, 10])
-def test_plans_pass_every_check(style, month, days):
-    plan = tp.plan_trip(request(travel_style=style, days=days, start_date=next_day(month, days % 7)))
+@pytest.mark.parametrize("region", tp.REGIONS)
+def test_plans_pass_every_check(region, style, month, days):
+    plan = tp.plan_trip(request(destination=region, travel_style=style, days=days, start_date=next_day(month, days % 7)))
     assert tp.check_plan(plan) == []
     assert visited(plan)
     for day in plan["days"]:
@@ -135,6 +141,41 @@ def test_breakdown_adds_up():
     budget = tp.plan_trip(request())["budget"]
     for side in ("low", "high"):
         assert sum(item[side] for item in budget["breakdown"].values()) == budget[side]
+
+
+# ---- Himachal Pradesh
+
+def himachal(**changes):
+    return tp.plan_trip(request(destination="Himachal Pradesh", days=10, **changes))
+
+
+def test_himachal_trip_starts_and_ends_in_manali():
+    plan = himachal()
+    assert plan["start_town"] == plan["days"][0]["start_base"] == plan["days"][-1]["end_base"] == "Manali"
+    assert plan["budget"]["breakdown"]
+
+
+@pytest.mark.parametrize("weekday", range(7))
+def test_rohtang_is_never_on_a_tuesday(weekday):
+    plan = himachal(travel_style="adventure", start_date=next_day(6, weekday))
+    days = [d["weekday"] for d in plan["days"] for stop in d["stops"] if stop["id"] == "rohtang"]
+    assert days and "Tuesday" not in days
+
+
+def test_spiti_only_in_summer_on_adventure_trips():
+    spiti = {k for k, p in tp.load_region("Himachal Pradesh")["places"].items() if p["area"] == "spiti"}
+    summer = himachal(travel_style="adventure", start_date=next_day(8, 2))
+    assert visited(summer) & spiti
+    first = next(d for d in summer["days"] if d["overnight"] == "Kaza (Spiti)")
+    assert first["day"] >= 3  # time to get used to the height
+    assert any("3,800 m" in w for w in summer["warnings"])
+    assert not visited(himachal(travel_style="adventure", start_date=next_day(1, 2))) & spiti
+
+
+def test_far_places_explain_which_style_to_choose():
+    plan = himachal(start_date=next_day(8, 2))
+    reasons = {e["name"]: e["reason"] for e in plan["excluded"]}
+    assert "adventure style" in reasons["Key Monastery"]
 
 
 # ---- API

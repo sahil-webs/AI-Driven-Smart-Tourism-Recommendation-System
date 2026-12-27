@@ -4,9 +4,10 @@ import TripPlanResults from "@/components/TripPlanResults";
 import heroImage from "@/assets/hero-main.jpg";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowRight, Heart, Loader2, Minus, Mountain, PiggyBank, Plus, Users } from "lucide-react";
 import { useSlow } from "@/hooks/use-slow";
-import { formatRupees, planTrip, type TravelStyle, type TripPlan } from "@/lib/tripPlannerAPI";
+import { DESTINATIONS, formatRupees, planTrip, type TravelStyle, type TripPlan } from "@/lib/tripPlannerAPI";
 
 const MAX_DAYS = 10;
 const MAX_MEMBERS = 20;
@@ -64,6 +65,9 @@ const Stepper = ({ id, label, value, max, onChange }: StepperProps) => {
 };
 
 const TripPlanner = () => {
+  // The state is in the address, so links from the state pages can choose it
+  const [params, setParams] = useSearchParams();
+  const destination = DESTINATIONS.find(({ id }) => id === params.get("state")) ?? DESTINATIONS[0];
   const [startDate, setStartDate] = useState("");
   const [days, setDays] = useState("4");
   const [budget, setBudget] = useState("");
@@ -96,7 +100,7 @@ const TripPlanner = () => {
     try {
       setPlan(
         await planTrip({
-          destination: "Sikkim",
+          destination: destination.name,
           days: Number(days),
           budget: Number(budget),
           members: Number(members),
@@ -119,7 +123,7 @@ const TripPlanner = () => {
           <>
             Plan your trip
             <br />
-            <span className="text-emerald-300">through Sikkim</span>
+            <span className="text-emerald-300">through {destination.name}</span>
           </>
         }
         text="Day-by-day plans built around real road times, opening days, permits and your budget."
@@ -141,6 +145,27 @@ const TripPlanner = () => {
           className="mx-auto max-w-4xl glass-card space-y-8 p-6 md:p-10"
         >
           <h2 className="font-serif text-3xl font-bold md:text-4xl">Tell us about your trip</h2>
+
+          <fieldset>
+            <legend className="field-label">Where to?</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {DESTINATIONS.map(({ id, name, startTown }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setParams({ state: id }, { replace: true });
+                    setPlan(null);
+                  }}
+                  aria-pressed={destination.id === id}
+                  className={`rounded-2xl p-4 text-left ${choice} ${destination.id === id ? chosen : notChosen}`}
+                >
+                  <span className="block font-semibold">{name}</span>
+                  <span className="block text-sm text-slate-300">Starts and ends in {startTown}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           <div className="grid gap-6 md:grid-cols-3">
             <div>

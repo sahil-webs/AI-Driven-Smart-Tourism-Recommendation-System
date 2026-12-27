@@ -64,6 +64,7 @@ def test_passages_match_the_planner_data():
 @pytest.mark.parametrize("query, expected", [
     ("Changu Lake permit", "place_tsomgo"),
     ("gangtok to lachung drive time", "road_gangtok_lachung"),
+    ("manali to kasol drive time", "road_manali_kasol"),
     ("plastic water bottles", "plastic"),
     ("How do I reach Gangtok?", "reach_overview"),
 ])
@@ -107,17 +108,19 @@ def test_model_can_search_again():
     assert "Rs 50" in llm.threads[1][-1]["content"]
 
 
-def test_model_can_plan_a_trip():
+@pytest.mark.parametrize("region, town", [("Sikkim", "Gangtok"), ("Himachal Pradesh", "Manali")])
+def test_model_can_plan_a_trip(region, town):
     start = (date.today() + timedelta(days=30)).isoformat()
-    llm = FakeLLM(call("plan_trip", days=3, budget=30000, members=2, start_date=start), "Here is your plan.")
+    llm = FakeLLM(call("plan_trip", destination=region, days=3, budget=30000, members=2, start_date=start), "Here is your plan.")
     chatbot.answer(user("Plan 3 days"), llm=llm)
     plan = json.loads(llm.threads[1][-1]["content"])
     assert len(plan["days"]) == 3
     assert plan["cost_rupees"]["expected"] <= 30000
+    assert town in plan["note"]
 
 
 @pytest.mark.parametrize("tool_call, message", [
-    (call("plan_trip", days=50, budget=1, members=1, start_date="2020-01-01"), "between 1 and 10 days"),
+    (call("plan_trip", destination="Sikkim", days=50, budget=1, members=1, start_date="2020-01-01"), "between 1 and 10 days"),
     (call("book_hotel"), "no tool called book_hotel"),
     ({"tool_calls": [{"id": "x", "function": {"name": "plan_trip", "arguments": "{oops"}}]}, "not a valid JSON"),
 ])

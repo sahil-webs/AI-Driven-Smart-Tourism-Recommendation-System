@@ -19,8 +19,8 @@ interface Message {
 const QUESTIONS = [
   'Do I need a permit for Nathula?',
   'Best time to see snow in Sikkim?',
-  'How do I reach Gangtok?',
-  'Plan a 4-day trip for 2 people under ₹25,000',
+  'How do I reach Manali?',
+  'Plan a 4-day Manali trip for 2 people under ₹25,000',
   'What should I pack?',
   'How do I avoid altitude sickness?',
   'How much does a trip cost per day?',
@@ -35,7 +35,7 @@ const WELCOME: Message = {
   id: 'welcome',
   role: 'bot',
   content:
-    "Hi, I'm **Migo**, your yeti guide to Sikkim! Ask me about places, permits, roads and seasons, or ask me to plan a trip.",
+    "Hi, I'm **Migo**, your yeti guide to Sikkim and Himachal Pradesh! Ask me about places, permits, roads and seasons, or ask me to plan a trip.",
   local: true,
 };
 
@@ -256,7 +256,7 @@ export const Chatbot: React.FC = () => {
       <div className="fixed bottom-5 right-5 z-50 flex items-end gap-3 font-sans">
         {showGreeting && (
           <div className="mb-5 hidden items-center gap-1 rounded-2xl rounded-br-none bg-white py-2 pl-4 pr-2 text-sm font-medium text-slate-800 shadow-xl sm:flex">
-            <button onClick={openChat}>Hi, I'm Migo! Need help with Sikkim?</button>
+            <button onClick={openChat}>Hi, I'm Migo! Need help with your trip?</button>
             <button
               onClick={() => setShowGreeting(false)}
               className="rounded-full p-1 text-slate-500 hover:bg-slate-100"
@@ -300,7 +300,7 @@ export const Chatbot: React.FC = () => {
           <MigoFace className="h-12 w-12" />
           <div>
             <h3 className="text-lg font-bold">Migo</h3>
-            <p className="text-xs text-white/90">{isLoading ? 'Looking it up...' : 'Your yeti guide to Sikkim'}</p>
+            <p className="text-xs text-white/90">{isLoading ? 'Looking it up...' : 'Your yeti guide to the Himalayas'}</p>
           </div>
         </div>
         <div className="flex">
@@ -404,7 +404,7 @@ export const Chatbot: React.FC = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask Migo about Sikkim..."
+            placeholder="Ask Migo about your trip..."
             aria-label="Your question"
             maxLength={2000}
             className="min-w-0 flex-1 rounded-lg border-2 border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
