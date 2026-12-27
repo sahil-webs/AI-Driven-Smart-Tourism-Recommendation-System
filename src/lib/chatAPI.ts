@@ -34,9 +34,12 @@ export async function sendChat(messages: ChatTurn[]): Promise<ChatReply> {
   if (!response.ok || !body) {
     throw new Error(body?.error || "Something went wrong. Please try again.");
   }
-  return body as ChatReply;
+  return { ...body, reply: withoutCitations(body.reply) } as ChatReply;
 }
 
-/** Removes Markdown and citation numbers, so text-to-speech reads naturally. */
+/** Removes citation numbers like [1]. The sources are listed under the answer instead. */
+const withoutCitations = (text: string) => text.replace(/\s*\[\d+\](?!\()/g, "");
+
+/** Removes Markdown, so text-to-speech reads naturally. */
 export const toSpeech = (text: string) =>
-  text.replace(/\[\d+\]/g, "").replace(/[*_#`|>]/g, "").replace(/\s+/g, " ").trim();
+  text.replace(/[*_#`|>]/g, "").replace(/\s+/g, " ").trim();

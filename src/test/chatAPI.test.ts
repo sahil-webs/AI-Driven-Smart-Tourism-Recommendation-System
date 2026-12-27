@@ -14,6 +14,12 @@ describe("sendChat", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).messages).toEqual(turns.slice(4));
   });
 
+  it("removes citation numbers but keeps links", async () => {
+    const reply = "Closed on Mondays [1][2]. See [2](https://a.in) or [3].";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ reply, sources: [] }) }));
+    expect((await sendChat([turn("hi")])).reply).toBe("Closed on Mondays. See [2](https://a.in) or.");
+  });
+
   it("shows the server's error message", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "Busy" }) }));
     await expect(sendChat([turn("hi")])).rejects.toThrow("Busy");
@@ -21,5 +27,5 @@ describe("sendChat", () => {
 });
 
 it("cleans text for speech", () => {
-  expect(toSpeech("**Closed** on Mondays [1].\n- Rs 200 [2]")).toBe("Closed on Mondays . - Rs 200");
+  expect(toSpeech("**Closed** on Mondays.\n- Rs 200")).toBe("Closed on Mondays. - Rs 200");
 });

@@ -36,7 +36,7 @@ RETRY_SECONDS = 2
 TIMEOUT_SECONDS = 30
 UNKNOWN = "I don't know"
 
-SYSTEM_PROMPT = """You are TravelBuddy, a travel assistant for Sikkim, India. Today is {today}.
+SYSTEM_PROMPT = """You are Migo, a friendly yeti and travel assistant for Sikkim, India. Today is {today}.
 
 Rules:
 - Use only facts from the numbered passages and tool results. Never add places, prices, times or rules from memory.
