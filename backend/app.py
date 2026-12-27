@@ -8,7 +8,7 @@ from flask_cors import CORS
 from chatbot import ChatError, answer
 from knowledge import search
 from rate_limits import chat_for_everyone, chat_per_visitor, limit_reached, limiter, plans_per_visitor
-from sikkim_predictor import predict_crowd
+from crowd_predictor import predict_crowd
 from trip_planner import PlanError, plan_trip
 
 load_dotenv(Path(__file__).parents[1] / ".env")
@@ -63,7 +63,7 @@ def predict():
     try:
         return jsonify(predict_crowd(str(data.get("destination")), str(data.get("date"))))
     except KeyError:
-        return jsonify({"error": "Crowd predictions are only available for places in Sikkim."}), 400
+        return jsonify({"error": "There is no crowd prediction for this place yet."}), 400
     except ValueError:
         return jsonify({"error": "Choose a valid travel date."}), 400
 

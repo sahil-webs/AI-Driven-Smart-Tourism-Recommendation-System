@@ -507,6 +507,265 @@
     "bagdogra",
     "jalpaiguri"
    ]
+  },
+  {
+   "question": "Is Rohtang Pass open on Tuesdays?",
+   "passages": [
+    "place_rohtang",
+    "hp_rohtang_permit"
+   ],
+   "answer_contains": [
+    "closed",
+    "no"
+   ]
+  },
+  {
+   "question": "How much does the Rohtang permit cost?",
+   "passages": [
+    "hp_rohtang_permit",
+    "place_rohtang"
+   ],
+   "answer_contains": [
+    "550"
+   ]
+  },
+  {
+   "question": "Do I need a permit for the Atal Tunnel?",
+   "passages": [
+    "hp_atal_tunnel",
+    "place_sissu"
+   ],
+   "answer_contains": [
+    "no"
+   ]
+  },
+  {
+   "question": "How far is Sissu from Manali?",
+   "passages": [
+    "place_sissu",
+    "hp_atal_tunnel"
+   ],
+   "answer_contains": [
+    "40"
+   ]
+  },
+  {
+   "question": "When does the road from Manali to Spiti open?",
+   "passages": [
+    "hp_spiti_road"
+   ],
+   "answer_contains": [
+    "june"
+   ]
+  },
+  {
+   "question": "Best month to see snow in Manali",
+   "passages": [
+    "hp_season_winter"
+   ],
+   "answer_contains": [
+    "january"
+   ]
+  },
+  {
+   "question": "Is it safe to visit Himachal in July?",
+   "passages": [
+    "hp_season_monsoon"
+   ],
+   "answer_contains": [
+    "landslide"
+   ]
+  },
+  {
+   "question": "How do I get to Manali from Delhi?",
+   "passages": [
+    "hp_reach_manali"
+   ],
+   "answer_contains": [
+    "bus",
+    "566"
+   ]
+  },
+  {
+   "question": "Is there an airport near Dharamshala?",
+   "passages": [
+    "hp_reach_dharamshala"
+   ],
+   "answer_contains": [
+    "kangra",
+    "gaggal"
+   ]
+  },
+  {
+   "question": "Which day is the Tibet Museum closed?",
+   "passages": [
+    "place_tibet_museum"
+   ],
+   "answer_contains": [
+    "saturday"
+   ]
+  },
+  {
+   "question": "Entry fee for Kangra Fort for foreigners",
+   "passages": [
+    "place_kangra_fort"
+   ],
+   "answer_contains": [
+    "300"
+   ]
+  },
+  {
+   "question": "Can I visit Norbulingka on a Sunday?",
+   "passages": [
+    "place_norbulingka"
+   ],
+   "answer_contains": [
+    "closed",
+    "no"
+   ]
+  },
+  {
+   "question": "What time does the Dalai Lama's temple open?",
+   "passages": [
+    "place_dalai_lama_temple"
+   ],
+   "answer_contains": [
+    "6",
+    "06:00"
+   ]
+  },
+  {
+   "question": "How long is the walk to Jogini falls?",
+   "passages": [
+    "place_jogini"
+   ],
+   "answer_contains": [
+    "3 km",
+    "3 hours",
+    "180"
+   ]
+  },
+  {
+   "question": "Price of paragliding in Bir",
+   "passages": [
+    "hp_paragliding",
+    "place_billing"
+   ],
+   "answer_contains": [
+    "3,000",
+    "2,500"
+   ]
+  },
+  {
+   "question": "Can we paraglide in Bir in August?",
+   "passages": [
+    "hp_paragliding",
+    "place_billing"
+   ],
+   "answer_contains": [
+    "monsoon",
+    "stop",
+    "no"
+   ]
+  },
+  {
+   "question": "Can I camp next to Chandratal?",
+   "passages": [
+    "hp_chandratal_camping",
+    "place_chandratal"
+   ],
+   "answer_contains": [
+    "not allowed",
+    "no"
+   ]
+  },
+  {
+   "question": "How old is Tabo Monastery?",
+   "passages": [
+    "place_tabo"
+   ],
+   "answer_contains": [
+    "1,000",
+    "1000"
+   ]
+  },
+  {
+   "question": "Do foreigners need a permit for Spiti?",
+   "passages": [
+    "hp_spiti_permit"
+   ],
+   "answer_contains": [
+    "permit"
+   ]
+  },
+  {
+   "question": "How long is the drive from Manali to Kasol?",
+   "passages": [
+    "road_manali_kasol"
+   ],
+   "answer_contains": [
+    "3.5",
+    "80"
+   ]
+  },
+  {
+   "question": "Hot springs near Kasol",
+   "passages": [
+    "place_manikaran"
+   ],
+   "answer_contains": [
+    "manikaran"
+   ]
+  },
+  {
+   "question": "How long does the Kheerganga trek take?",
+   "passages": [
+    "hp_kheerganga"
+   ],
+   "answer_contains": [
+    "4 to 6",
+    "12 km"
+   ]
+  },
+  {
+   "question": "When is Kullu Dussehra in 2027?",
+   "passages": [
+    "hp_dussehra"
+   ],
+   "answer_contains": [
+    "october"
+   ]
+  },
+  {
+   "question": "Where is the world's highest post office?",
+   "passages": [
+    "place_hikkim"
+   ],
+   "answer_contains": [
+    "hikkim"
+   ]
+  },
+  {
+   "question": "Is the Triund trek allowed in winter?",
+   "passages": [
+    "hp_triund_rules",
+    "place_triund"
+   ],
+   "answer_contains": [
+    "restrict",
+    "winter"
+   ]
+  },
+  {
+   "question": "Will I get altitude sickness in Kaza?",
+   "passages": [
+    "hp_altitude"
+   ],
+   "answer_contains": [
+    "3,800",
+    "doctor",
+    "gradual"
+   ]
   }
  ],
  "unanswerable": [

@@ -4,6 +4,7 @@ import {
 } from "@/lib/tripPlannerAPI";
 
 const plan = {
+  request: { destination: "Himachal Pradesh" },
   days: [
     {
       day: 1, date: "2027-04-14", weekday: "Wednesday", end_base: "Lachung", overnight: "Lachung",
@@ -34,6 +35,7 @@ describe("formatting", () => {
 
   it("writes a shareable summary", () => {
     expect(planToText(plan)).toContain("Night in Lachung");
+    expect(planToText(plan)).toContain("2-day Himachal Pradesh plan");
   });
 });
 
@@ -47,8 +49,8 @@ describe("planTrip", () => {
   });
 
   it("shows the server's error message", async () => {
-    respond(false, { error: "Only Sikkim is supported so far" });
-    await expect(planTrip({} as TripRequest)).rejects.toThrow("Only Sikkim");
+    respond(false, { error: "Choose one of these destinations" });
+    await expect(planTrip({} as TripRequest)).rejects.toThrow("Choose one");
   });
 
   it("explains when the server is unreachable", async () => {

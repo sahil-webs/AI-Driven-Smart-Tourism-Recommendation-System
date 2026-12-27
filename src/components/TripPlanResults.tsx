@@ -94,7 +94,7 @@ const DayCard = ({ day }: { day: TripDay }) => (
         </span>
       )}
       <span className="flex items-center gap-2">
-        <Bed size={16} /> {day.overnight ? `Night in ${day.overnight}` : "Trip ends in Gangtok"}
+        <Bed size={16} /> {day.overnight ? `Night in ${day.overnight}` : `Trip ends in ${day.end_base}`}
       </span>
       <span className="flex items-center gap-2">
         <Wallet size={16} /> {formatRange(day.cost)} for the group
@@ -116,8 +116,8 @@ const TripPlanResults = ({ plan, onReset }: { plan: TripPlan; onReset: () => voi
   return (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-4xl md:text-5xl font-serif font-bold text-white">Your Sikkim itinerary</h2>
-        <p className="mt-3 text-slate-300">Starts and ends in Gangtok. Travel to Sikkim is not included.</p>
+        <h2 className="text-4xl md:text-5xl font-serif font-bold text-white">Your {plan.request.destination} itinerary</h2>
+        <p className="mt-3 text-slate-300">Starts and ends in {plan.start_town}. Travel to and from {plan.start_town} is not included.</p>
       </div>
 
       <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
