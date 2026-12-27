@@ -43,7 +43,7 @@ const StatePage = () => {
       </section>
 
       {/* The key resets the form when moving from one state to the other */}
-      <PredictionSection key={state.id} stateName={state.name} locations={state.locations} />
+      {state.name === "Sikkim" && <PredictionSection />}
     </PageLayout>
   );
 };
