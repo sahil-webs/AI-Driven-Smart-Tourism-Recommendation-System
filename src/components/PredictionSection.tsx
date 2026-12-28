@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { CloudSun, Loader2, Thermometer } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useSlow } from "@/hooks/use-slow";
 import { API_BASE_URL } from "@/lib/tripPlannerAPI";
 
 interface PredictionData {
   destination: string;
   crowd_level: string;
-  weather: string;
-  avg_temp: number;
   reason: string;
   area: string;
 }
@@ -101,7 +99,7 @@ const PredictionSection = ({ stateId }: { stateId: string }) => {
           )}
           {!prediction && !error && (
             <p className="text-slate-300">
-              Choose a place and a date to see the expected crowd and typical weather.
+              Choose a place and a date to see the expected crowd.
             </p>
           )}
           {prediction && (
@@ -115,10 +113,6 @@ const PredictionSection = ({ stateId }: { stateId: string }) => {
                   <span key={bar} className={`h-2 flex-1 rounded-full ${level && bar <= level.bars ? level.bar : "bg-white/15"}`} />
                 ))}
               </div>
-              <p className="flex flex-wrap gap-x-6 gap-y-2 text-slate-200">
-                <span className="flex items-center gap-2"><Thermometer size={18} /> {prediction.avg_temp}°C</span>
-                <span className="flex items-center gap-2"><CloudSun size={18} /> {prediction.weather}</span>
-              </p>
               <p className="text-slate-200">{prediction.reason}</p>
               <p className="text-sm text-slate-400">An estimate for all of {prediction.area}, based on reported visitor numbers.</p>
             </div>
