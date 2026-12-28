@@ -1,4 +1,4 @@
-"""Estimate how busy a place is on a date, with typical weather.
+"""Estimate how busy a place is on a date.
 
 Each month is compared with an average month, using reported visitor numbers
 (data/*_visitors.json). Weekends and holidays count as a bit busier. The numbers
@@ -11,28 +11,20 @@ from functools import lru_cache
 
 from trip_planner import DATA_DIR, closed_reason, load_region
 
-# "sea_level_temp" is the typical temperature by month at sea level. It drops 6.5 °C for every 1,000 m.
-# Kullu's comes from Manali's averages on Wikipedia.
 AREAS = {
-    "Sikkim": {
-        "file": "sikkim_visitors.json", "region": "Sikkim", "monsoon": range(6, 10),
-        "sea_level_temp": [20, 23, 28, 33, 35, 34, 32, 31, 31, 29, 25, 21],
-    },
-    "Kullu district": {
-        "file": "kullu_visitors.json", "region": "Himachal Pradesh", "monsoon": range(7, 10),
-        "sea_level_temp": [18, 19.5, 23.5, 27.2, 30.4, 33, 34.2, 34, 31.5, 27.3, 23.3, 20.2],
-    },
+    "Sikkim": {"file": "sikkim_visitors.json", "region": "Sikkim"},
+    "Kullu district": {"file": "kullu_visitors.json", "region": "Himachal Pradesh"},
 }
-# The place's area, its height in metres, and its key in the planner's data if it is there
+# The place's area, and its key in the planner's data if it is there
 SPOTS = {
-    "Gangtok": ("Sikkim", 1650, None), "Tsomgo Lake": ("Sikkim", 3753, "tsomgo"),
-    "Nathula Pass": ("Sikkim", 4310, "nathula"), "Pelling": ("Sikkim", 2150, None),
-    "Yuksom": ("Sikkim", 1780, "yuksom"), "Ravangla": ("Sikkim", 2100, None), "Namchi": ("Sikkim", 1675, None),
-    "Lachung": ("Sikkim", 2600, None), "Lachen": ("Sikkim", 2750, None),
-    "Rumtek Monastery": ("Sikkim", 1500, "rumtek"), "Zuluk": ("Sikkim", 2865, None),
-    "Manali": ("Kullu district", 2050, None), "Solang Valley": ("Kullu district", 2560, "solang"),
-    "Rohtang Pass": ("Kullu district", 3980, "rohtang"), "Naggar Castle": ("Kullu district", 1760, "naggar"),
-    "Kasol": ("Kullu district", 1580, None),
+    "Gangtok": ("Sikkim", None), "Tsomgo Lake": ("Sikkim", "tsomgo"),
+    "Nathula Pass": ("Sikkim", "nathula"), "Pelling": ("Sikkim", None),
+    "Yuksom": ("Sikkim", "yuksom"), "Ravangla": ("Sikkim", None), "Namchi": ("Sikkim", None),
+    "Lachung": ("Sikkim", None), "Lachen": ("Sikkim", None),
+    "Rumtek Monastery": ("Sikkim", "rumtek"), "Zuluk": ("Sikkim", None),
+    "Manali": ("Kullu district", None), "Solang Valley": ("Kullu district", "solang"),
+    "Rohtang Pass": ("Kullu district", "rohtang"), "Naggar Castle": ("Kullu district", "naggar"),
+    "Kasol": ("Kullu district", None),
 }
 HOLIDAYS = {"01-01", "01-26", "04-14", "05-16", "08-15", "10-02", "12-25"}  # same date every year
 
@@ -110,24 +102,14 @@ def explain(area, day):
     return text + (" Weekends and holidays are usually busier." if is_busy_day(day) else "")
 
 
-def typical_weather(area, day, altitude):
-    temp = AREAS[area]["sea_level_temp"][day.month - 1] - altitude / 1000 * 6.5
-    if day.month in AREAS[area]["monsoon"]:
-        weather = "rain"
-    else:
-        weather = "cloudy" if temp < 15 else "clear"
-    return round(temp, 1), weather
-
-
 def predict_crowd(spot, date_text):
     """Raises KeyError for an unknown place and ValueError for a date that isn't YYYY-MM-DD."""
-    area, altitude, key = SPOTS[spot]
+    area, key = SPOTS[spot]
     day = date.fromisoformat(date_text)
-    temp, weather = typical_weather(area, day, altitude)
     # Day 2, because day 1 is only about arranging a permit
     closed = key and closed_reason(load_region(AREAS[area]["region"])["places"][key], day, 2, indian=True)
     return {
-        "destination": spot, "area": area, "date": date_text, "avg_temp": temp, "weather": weather,
+        "destination": spot, "area": area, "date": date_text,
         "crowd_level": "Closed" if closed else crowd_level(area, day),
         "reason": f"{spot}: {closed}. Choose another date." if closed else explain(area, day),
     }

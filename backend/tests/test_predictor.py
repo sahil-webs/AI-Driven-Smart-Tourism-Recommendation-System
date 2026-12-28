@@ -54,11 +54,6 @@ def test_closed_places_say_so():
     assert post(destination="Nathula Pass", date="2027-05-12").get_json()["crowd_level"] == "High"
 
 
-def test_higher_places_are_colder():
-    day = date(2027, 1, 15)
-    assert cp.typical_weather("Sikkim", day, 4310)[0] < 0 < cp.typical_weather("Sikkim", day, 1650)[0]
-
-
 @pytest.mark.parametrize("bad", ["", "tomorrow", "2027-02-30", None])
 def test_bad_dates_are_explained(bad):
     response = post(destination="Gangtok", date=bad)
