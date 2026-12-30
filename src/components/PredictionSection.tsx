@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { useSlow } from "@/hooks/use-slow";
-import { API_BASE_URL } from "@/lib/tripPlannerAPI";
+import { post } from "@/lib/api";
 
 interface PredictionData {
   destination: string;
@@ -49,16 +49,9 @@ const PredictionSection = ({ stateId }: { stateId: string }) => {
     }
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/predict`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ destination: spot, date: travelDate }),
-      });
-      const body = await response.json();
-      if (response.ok) setPrediction(body);
-      else setError(body.error || "Something went wrong. Please try again.");
-    } catch {
-      setError("Can't reach the prediction server. Is the backend running?");
+      setPrediction(await post<PredictionData>("/predict", { destination: spot, date: travelDate }));
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -89,7 +82,7 @@ const PredictionSection = ({ stateId }: { stateId: string }) => {
             />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
-            {loading ? <><Loader2 size={18} className="animate-spin" /> {slow ? "Waking up the server..." : "Predicting..."}</> : "Predict crowds"}
+            {loading ? <><Loader2 size={18} className="animate-spin" /> {slow ? "Waking up the server, about a minute..." : "Predicting..."}</> : "Predict crowds"}
           </button>
         </form>
 

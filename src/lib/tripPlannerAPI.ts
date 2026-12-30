@@ -1,5 +1,7 @@
 /** Client for the backend's /plan-trip endpoint, plus export and share helpers. */
 
+import { post } from "@/lib/api";
+
 export type TravelStyle = "budget" | "family" | "adventure" | "honeymoon";
 
 /** The states the planner has data for, with their ids in destinations.ts. */
@@ -87,26 +89,8 @@ export interface TripPlan {
   data_reviewed: string;
 }
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
-
 /** Returns the plan, or throws an Error with a message that can be shown to the user. */
-export async function planTrip(request: TripRequest): Promise<TripPlan> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE_URL}/plan-trip`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
-  } catch {
-    throw new Error("Can't reach the trip planner server. Is the backend running?");
-  }
-  const body = await response.json().catch(() => null);
-  if (!response.ok || !body) {
-    throw new Error(body?.error || "Could not build a plan. Please try again.");
-  }
-  return body as TripPlan;
-}
+export const planTrip = (request: TripRequest) => post<TripPlan>("/plan-trip", request);
 
 export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 

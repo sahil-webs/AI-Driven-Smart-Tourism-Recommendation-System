@@ -31,7 +31,7 @@
 // export default App;
 import TripPlanner from "./pages/TripPlanner";
 import Chatbot from "./components/Chatbot";
-import { API_BASE_URL } from "./lib/tripPlannerAPI";
+import { API_BASE_URL } from "./lib/api";
 
 import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
