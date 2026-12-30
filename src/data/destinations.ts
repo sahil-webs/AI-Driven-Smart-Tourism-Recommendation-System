@@ -176,7 +176,7 @@ export const states: State[] = [
           "Stay in a traditional Spitian homestay",
           "Star gazing in one of the clearest skies on Earth",
           "Visit the 1000-year-old Tabo Monastery",
-          "Camp at the ethereal Chandratal Lake",
+          "Walk to Chandratal Lake in summer (camping beside the lake is not allowed)",
           "Drive through the highest villages in Asia"
         ]
       },
@@ -196,13 +196,13 @@ export const states: State[] = [
         topAttractions: [
           "Tsuglagkhang Complex - Dalai Lama's residence",
           "Bhagsu Waterfall - Popular trek destination",
-          "Triund Trek - Stunning overnight camping",
+          "Triund Trek - Close views of the Dhauladhar range",
           "Tibet Museum - Documenting Tibetan history",
           "Norbulingka Institute - Tibetan art center"
         ],
         thingsToDo: [
           "Attend a teaching by the Dalai Lama",
-          "Trek to Triund for camping under stars",
+          "Trek to Triund (register at the Gallu checkpost, and check the rules in winter)",
           "Learn about Tibetan culture at museums",
           "Sample authentic Tibetan food",
           "Practice meditation at Buddhist centers"
